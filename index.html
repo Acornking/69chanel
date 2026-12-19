@@ -663,14 +663,14 @@
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAE0bg-QziiOIA8s0ogryFS1QRpqKPTaHE",
-  authDomain: "chanel-fba57.firebaseapp.com",
-  databaseURL: "https://chanel-fba57-default-rtdb.firebaseio.com",
-  projectId: "chanel-fba57",
-  storageBucket: "chanel-fba57.firebasestorage.app",
-  messagingSenderId: "55681480258",
-  appId: "1:55681480258:web:9f83485c181e3d051f5fdb",
-  measurementId: "G-R3Y25RLHZT"
+  apiKey: "AIzaSyBCoiJAnVWIOH9csEPlDyWJgfj6sSlNO2o",
+  authDomain: "chaneler-52b95.firebaseapp.com",
+  databaseURL: "https://chaneler-52b95-default-rtdb.firebaseio.com",
+  projectId: "chaneler-52b95",
+  storageBucket: "chaneler-52b95.firebasestorage.app",
+  messagingSenderId: "538510918184",
+  appId: "1:538510918184:web:58232aa80922ff00b92b1d",
+  measurementId: "G-QF3LDMNQYQ"
 };
 
     const app = initializeApp(firebaseConfig);
@@ -2107,7 +2107,6 @@ const firebaseConfig = {
         const userRef = ref(db, `knownUsers/${currentUser.uid}`);
         const existingSnap = await get(userRef);
         const existing = existingSnap.exists() ? existingSnap.val() : null;
-        // ✅ role: null を送らない
         const data = {
           email: currentUser.email || '',
           displayName: currentUser.displayName || '',
@@ -3026,7 +3025,6 @@ const firebaseConfig = {
       }
     });
 
-    // 🔓 全BAN強制解除（管理者・主のみ）— remove() に修正
     document.getElementById('forceUnbanAllBtn').addEventListener('click', async () => {
       if (!canBan()) { alert('BAN管理権限がありません。'); return; }
 
@@ -3051,7 +3049,6 @@ const firebaseConfig = {
       btn.textContent = '解除中...';
 
       try {
-        // ✅ update() に null を渡すとエラーになるため remove() を使用
         await remove(ref(db, 'bans'));
         await remove(ref(db, 'deviceBans'));
         showBanner('✅ 全BANを強制解除しました', false);
@@ -3066,7 +3063,6 @@ const firebaseConfig = {
       }
     });
 
-    // 🧹 自動連鎖BANのクリーンアップ — remove() 個別実行に修正
     document.getElementById('cleanupAutoBansBtn').addEventListener('click', async () => {
       if (!canBan()) { alert('BAN管理権限がありません。'); return; }
       if (!confirm('自動連鎖（SYSTEM_DEVICE_LINK）で登録されたBANを一括削除しますか？\n\n（明示的なBANは残ります）')) return;
@@ -3777,7 +3773,6 @@ const firebaseConfig = {
       }
     });
 
-    // ✅ 空オブジェクト時は remove、非空時は remove→set
     async function updateBadgeFeaturesFromCustomBadges(uid) {
       try {
         const snap = await get(ref(db, `customBadges/${uid}`));
@@ -4113,13 +4108,10 @@ const firebaseConfig = {
       }
     };
 
-    // ✅ ノードを remove → set するヘルパー（空オブジェクト時の残存防止）
     async function restoreNode(nodePath, data) {
       try {
         await remove(ref(db, nodePath));
-      } catch (e) {
-        // 存在しない場合は無視
-      }
+      } catch (e) {}
       if (data && typeof data === 'object' && Object.keys(data).length > 0) {
         await set(ref(db, nodePath), data);
       }
@@ -4191,7 +4183,6 @@ const firebaseConfig = {
         } catch (e) {
           console.warn('管理者・主BAN除外スキップ:', e.message);
         }
-        // ✅ remove → set のヘルパーで復元（空オブジェクト時の残存防止）
         await restoreNode('threads', threadsData);
         await restoreNode('customBadges', badgesData);
         await restoreNode('bans', bansData);
