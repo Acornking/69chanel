@@ -227,7 +227,18 @@
     .badge-feature-list .feat-tag.active { background: #16a34a; color: #fff; }
 
     #boardView { margin-top: 16px; }
-    .board-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #b45309; }
+    /* 掲示板投稿を2つずつ横に並べるグリッド */
+    #boardListContainer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      #boardListContainer {
+        grid-template-columns: 1fr;
+      }
+    }
+    .board-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #b45309; display: flex; flex-direction: column; }
     .board-card .board-title { font-weight: 700; color: #78350f; font-size: 18px; }
     .board-card .board-meta { font-size: 11px; color: #6b7280; margin-top: 2px; }
     .board-card .board-body { margin-top: 8px; font-size: 14px; color: #1f2937; white-space: pre-wrap; word-break: break-word; }
@@ -250,6 +261,13 @@
     .unread-only-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #374151; background: #fef3c7; border: 1px solid #fcd34d; padding: 4px 10px; border-radius: 6px; cursor: pointer; user-select: none; }
     .unread-only-wrap input { cursor: pointer; }
     .thread-list-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 12px; }
+    .fuzzy-search-input {
+      border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 10px;
+      font-size: 12px; outline: none; min-width: 190px; background: #fff;
+    }
+    .fuzzy-search-input:focus {
+      border-color: #b45309; box-shadow: 0 0 0 2px rgba(180,83,9,0.15);
+    }
   </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans p-4 max-w-4xl mx-auto">
@@ -569,10 +587,13 @@
             スレッド一覧
             <span id="unreadCountLabel" class="unread-count-badge hidden">0</span>
           </h2>
-          <label class="unread-only-wrap" id="unreadOnlyWrap">
-            <input type="checkbox" id="unreadOnlyCheck">
-            <span>🆕 新着のみ表示</span>
-          </label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="search" id="threadFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 曖昧検索（タイトル・レス）...">
+            <label class="unread-only-wrap" id="unreadOnlyWrap">
+              <input type="checkbox" id="unreadOnlyCheck">
+              <span>🆕 新着のみ表示</span>
+            </label>
+          </div>
         </div>
         <div id="threadsContainer" class="space-y-2 threads-scroll pr-1">
           <p class="text-gray-500 text-sm"><span class="loading-spinner"></span> スレッドを読み込み中...</p>
@@ -593,7 +614,7 @@
       <section class="bg-amber-50 border border-amber-200 p-4 rounded mb-6 shadow-sm">
         <h3 class="text-md font-bold text-gray-700 mb-2">このスレッドに書き込む</h3>
         <form id="postForm" class="space-y-3">
-          <textarea id="postContent" rows="4" placeholder="コメントを入力してください。URLは自動でリンク化されます。「@どんぐり」を含めるとAIが返信します。" maxlength="2000" class="w-full border p-2 rounded text-sm"></textarea>
+          <textarea id="postContent" rows="4" placeholder="コメントを入力してください。URLは自動でリンク化されます。「@どんぐり」を含めるとスレッド文脈を踏まえてAIが返信します。" maxlength="2000" class="w-full border p-2 rounded text-sm"></textarea>
           <div class="flex items-center justify-between flex-wrap gap-3">
             <div class="flex-1 min-w-[200px]">
               <label class="block text-xs text-gray-600 mb-1">画像を添付（任意）:</label>
@@ -609,7 +630,10 @@
       </section>
 
       <main>
-        <h3 class="text-lg font-bold border-b pb-1 mb-4 text-gray-700">レス一覧</h3>
+        <div class="flex items-center justify-between border-b pb-1 mb-4 flex-wrap gap-2">
+          <h3 class="text-lg font-bold text-gray-700">レス一覧</h3>
+          <input type="search" id="postFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 レス内を曖昧検索...">
+        </div>
         <div id="postsContainer" class="post-tree">
           <p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>
         </div>
@@ -617,9 +641,12 @@
     </div>
 
     <div id="boardView" class="hidden">
-      <div class="flex justify-between items-center border-b pb-2 mb-4">
+      <div class="flex justify-between items-center border-b pb-2 mb-4 flex-wrap gap-2">
         <h2 class="text-xl font-bold text-gray-700">📋 掲示板</h2>
-        <button onclick="showThreadList()" class="bg-gray-600 hover:bg-gray-700 text-white text-xs py-1.5 px-3 rounded transition shadow">← スレッド一覧に戻る</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input type="search" id="boardFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 掲示板を曖昧検索...">
+          <button onclick="showThreadList()" class="bg-gray-600 hover:bg-gray-700 text-white text-xs py-1.5 px-3 rounded transition shadow">← スレッド一覧に戻る</button>
+        </div>
       </div>
       <div id="boardReadonlyNote" class="board-readonly-note hidden">📖 掲示板は閲覧のみ可能です。</div>
       <div id="boardFormWrapper" class="board-form-box">
@@ -662,16 +689,16 @@
       setPersistence, browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBCoiJAnVWIOH9csEPlDyWJgfj6sSlNO2o",
-  authDomain: "chaneler-52b95.firebaseapp.com",
-  databaseURL: "https://chaneler-52b95-default-rtdb.firebaseio.com",
-  projectId: "chaneler-52b95",
-  storageBucket: "chaneler-52b95.firebasestorage.app",
-  messagingSenderId: "538510918184",
-  appId: "1:538510918184:web:58232aa80922ff00b92b1d",
-  measurementId: "G-QF3LDMNQYQ"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyBCoiJAnVWIOH9csEPlDyWJgfj6sSlNO2o",
+      authDomain: "chaneler-52b95.firebaseapp.com",
+      databaseURL: "https://chaneler-52b95-default-rtdb.firebaseio.com",
+      projectId: "chaneler-52b95",
+      storageBucket: "chaneler-52b95.firebasestorage.app",
+      messagingSenderId: "538510918184",
+      appId: "1:538510918184:web:58232aa80922ff00b92b1d",
+      measurementId: "G-QF3LDMNQYQ"
+    };
 
     const app = initializeApp(firebaseConfig);
     const analytics = getAnalytics(app);
@@ -683,18 +710,86 @@ const firebaseConfig = {
       console.warn('永続化設定失敗:', err);
     });
 
-    // ===== AI「どんぐり」設定 (Dify API) =====
+    // ===== 曖昧検索ヘルパー =====
+    function normalizeFuzzyText(str) {
+      if (!str) return '';
+      return String(str)
+        .toLowerCase()
+        .normalize('NFKC')
+        .replace(/\s+/g, '');
+    }
+    function isSubsequenceMatch(queryStr, targetStr) {
+      if (!queryStr) return true;
+      let qi = 0;
+      for (let i = 0; i < targetStr.length && qi < queryStr.length; i++) {
+        if (targetStr[i] === queryStr[qi]) qi++;
+      }
+      return qi === queryStr.length;
+    }
+    function fuzzyMatch(queryRaw, ...fields) {
+      const q = normalizeFuzzyText(queryRaw);
+      if (!q) return true;
+      const combined = fields.map(f => normalizeFuzzyText(f)).join(' ');
+      if (combined.includes(q)) return true;
+      const tokens = q.split(/[\s,、。]+/).filter(Boolean);
+      if (tokens.length > 1 && tokens.every(t => combined.includes(t) || isSubsequenceMatch(t, combined))) {
+        return true;
+      }
+      return isSubsequenceMatch(q, combined);
+    }
+
+    // ===== AI「どんぐり」設定 (Dify API + スレッド文脈理解) =====
     const DONGURI_API_KEY = "app-5C3UA9MQgqw0obGTTdJ9kSaz";
     const DONGURI_API_URL = "https://api.dify.ai/v1/chat-messages";
+
+    async function buildThreadContextSummary(threadKey, excludePostId) {
+      try {
+        const threadSnap = await get(ref(db, `threads/${threadKey}`));
+        if (!threadSnap.exists()) return '';
+        const tVal = threadSnap.val() || {};
+        const title = tVal.title || '（無題）';
+        const postsObj = tVal.posts || {};
+        const postsList = Object.entries(postsObj)
+          .filter(([k]) => k !== excludePostId)
+          .map(([k, p]) => ({ key: k, ...(p || {}) }))
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+        const numMap = new Map();
+        postsList.forEach((p, i) => numMap.set(p.key, i + 1));
+
+        const recentPosts = postsList.slice(-20);
+        const lines = recentPosts.map((p) => {
+          const num = numMap.get(p.key) || '?';
+          const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
+          const replyTo = (p.parentId && numMap.has(p.parentId)) ? ` [>>${numMap.get(p.parentId)}への返信]` : '';
+          const body = (p.content || '').replace(/\s+/g, ' ').slice(0, 240);
+          return `#${num} ${author}${replyTo}: ${body}`;
+        });
+
+        return [
+          `【スレッドタイトル】${title}`,
+          `【スレッド内の直近の書き込み（最大20件）】`,
+          lines.length > 0 ? lines.join('\n') : '（まだ他のレスはありません）'
+        ].join('\n');
+      } catch (e) {
+        console.warn('スレッド文脈取得失敗:', e.message);
+        return '';
+      }
+    }
 
     async function askDonguriAndReply(threadKey, parentPostId, rawContent) {
       if (!threadKey || !parentPostId || !rawContent) return;
       if (!rawContent.includes('@どんぐり')) return;
 
-      const cleanedQuery = rawContent.replace(/@どんぐり/g, '').trim() || 'こんにちは！';
-      showBanner('🌰 どんぐりが返信を考えています...', false);
+      const cleanedQuery = rawContent.replace(/@どんぐり/g, '').trim() || 'この投稿についてどう思う？';
+      showBanner('🌰 どんぐりがスレッドを読んで返信を考えています...', false);
 
       try {
+        const threadContext = await buildThreadContextSummary(threadKey, parentPostId);
+        const contextualQuery = threadContext
+          ? `${threadContext}\n\n【今回の質問・投稿】\n${cleanedQuery}`
+          : cleanedQuery;
+
         const res = await fetch(DONGURI_API_URL, {
           method: 'POST',
           headers: {
@@ -702,8 +797,10 @@ const firebaseConfig = {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            inputs: {},
-            query: cleanedQuery,
+            inputs: {
+              thread_context: threadContext
+            },
+            query: contextualQuery,
             response_mode: 'blocking',
             user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
           })
@@ -884,6 +981,9 @@ const firebaseConfig = {
     let readThreadsCache = {};
     let allThreadsCache = [];
     let unreadOnlyFilter = false;
+    let threadFuzzyQuery = '';
+    let postFuzzyQuery = '';
+    let boardFuzzyQuery = '';
 
     function readStorageKey(email) {
       return 'readThreads_' + (email || 'anonymous');
@@ -1798,11 +1898,18 @@ const firebaseConfig = {
       container.innerHTML = '';
       const entries = Object.entries(boardCache || {});
       if (entries.length === 0) {
-        container.innerHTML = '<p class="text-gray-400 text-sm">まだ投稿がありません。</p>';
+        container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">まだ投稿がありません。</p>';
         return;
       }
       entries.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      entries.forEach(([key, item]) => {
+      const filtered = boardFuzzyQuery
+        ? entries.filter(([, item]) => item && fuzzyMatch(boardFuzzyQuery, item.title, item.content, item.authorEmail))
+        : entries;
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">該当する掲示板投稿がありません。</p>';
+        return;
+      }
+      filtered.forEach(([key, item]) => {
         if (!item) return;
         const date = item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : '不明';
         const card = document.createElement('div');
@@ -1810,14 +1917,14 @@ const firebaseConfig = {
         const canEdit = canManageBoard();
         card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
-            <div>
-              <div class="board-title">${escapeHtml(item.title || '（無題）')}</div>
+            <div class="min-w-0">
+              <div class="board-title break-words">${escapeHtml(item.title || '（無題）')}</div>
               <div class="board-meta">${date} ／ ${escapeHtml(item.authorEmail || '不明')}</div>
             </div>
-            ${canEdit ? `<button class="board-delete-btn" data-key="${key}">削除</button>` : ''}
+            ${canEdit ? `<button class="board-delete-btn shrink-0" data-key="${key}">削除</button>` : ''}
           </div>
           ${item.content ? `<div class="board-body">${formatContent(item.content)}</div>` : ''}
-          ${item.file ? `<div class="board-img">${buildFileHtml(item.file)}</div>` : ''}
+          ${item.file ? `<div class="board-img mt-auto">${buildFileHtml(item.file)}</div>` : ''}
         `;
         const delBtn = card.querySelector('.board-delete-btn');
         if (delBtn) {
@@ -2365,6 +2472,18 @@ const firebaseConfig = {
       unreadOnlyFilter = e.target.checked;
       renderThreadsList();
     });
+    document.getElementById('threadFuzzySearchInput').addEventListener('input', (e) => {
+      threadFuzzyQuery = e.target.value || '';
+      renderThreadsList();
+    });
+    document.getElementById('postFuzzySearchInput').addEventListener('input', (e) => {
+      postFuzzyQuery = e.target.value || '';
+      renderPostsFromCache();
+    });
+    document.getElementById('boardFuzzySearchInput').addEventListener('input', (e) => {
+      boardFuzzyQuery = e.target.value || '';
+      renderBoardList();
+    });
 
     window.showThreadList = function() {
       threadListView.classList.remove('hidden');
@@ -2385,6 +2504,9 @@ const firebaseConfig = {
       currentThreadOwnerUid = authorUid || null;
       currentThreadAuthorEmail = authorEmail || '';
       activeReplyParentId = null;
+      postFuzzyQuery = '';
+      const postSearchEl = document.getElementById('postFuzzySearchInput');
+      if (postSearchEl) postSearchEl.value = '';
       document.getElementById('currentThreadTitle').innerText = title;
       document.getElementById('currentThreadDate').innerText = '作成日時: ' + createdAt;
       refreshThreadAuthorDisplay();
@@ -2525,8 +2647,16 @@ const firebaseConfig = {
       if (unreadOnlyFilter) {
         list = list.filter(t => isThreadUnread(t));
       }
+      if (threadFuzzyQuery) {
+        list = list.filter(t => {
+          const postTexts = Object.values(t.posts || {})
+            .map(p => (p && p.content) || '')
+            .join(' ');
+          return fuzzyMatch(threadFuzzyQuery, t.title, postTexts);
+        });
+      }
       if (list.length === 0) {
-        threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">新着スレッドはありません。</p>';
+        threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するスレッドはありません。</p>';
         updateUnreadCountLabel();
         return;
       }
@@ -2592,6 +2722,18 @@ const firebaseConfig = {
         return;
       }
       const posts = allPostsCache;
+      if (postFuzzyQuery) {
+        const matched = posts.filter(p => fuzzyMatch(postFuzzyQuery, p.content, p.author, p.authorEmail));
+        if (matched.length === 0) {
+          postsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するレスはありません。</p>';
+          return;
+        }
+        const emptyChildrenMap = new Map();
+        const frag = document.createDocumentFragment();
+        matched.forEach((p) => frag.appendChild(renderPostTree(p, emptyChildrenMap)));
+        postsContainer.appendChild(frag);
+        return;
+      }
       const childrenMap = new Map();
       const rootPosts = [];
       const keySet = new Set(posts.map(p => p.key));
@@ -3150,9 +3292,7 @@ const firebaseConfig = {
           const nick = nicknamesCache[u.uid] && nicknamesCache[u.uid].nickname
             ? nicknamesCache[u.uid].nickname.toLowerCase()
             : '';
-          return u.email.toLowerCase().includes(keyword) ||
-                 u.uid.toLowerCase().includes(keyword) ||
-                 nick.includes(keyword);
+          return fuzzyMatch(keyword, u.email, u.uid, nick);
         });
       }
       if (onlyNotBanned) {
