@@ -772,51 +772,90 @@
           ? `${threadContext}\n\n【今回の質問・投稿】\n${cleanedQuery}`
           : cleanedQuery;
 
-        const res = await fetch(DONGURI_PROXY_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: contextualQuery,
-            conversationId: '',
-            user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
-          })
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
 
-        if (!res.ok || !res.body) {
-          throw new Error(`HTTP ${res.status}`);
+        let res;
+        try {
+          res = await fetch(DONGURI_PROXY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            mode: 'cors',
+            signal: controller.signal,
+            body: JSON.stringify({
+              query: contextualQuery,
+              conversationId: '',
+              user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
+            })
+          });
+        } finally {
+          clearTimeout(timeoutId);
         }
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
+        if (!res.ok) {
+          let errBody = '';
+          try { errBody = (await res.text()).slice(0, 200); } catch (_) {}
+          throw new Error(`HTTP ${res.status}${errBody ? `: ${errBody}` : ''}`);
+        }
+
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
         let fullText = '';
-        let lastFlush = 0;
 
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+        if (!res.body || contentType.includes('application/json')) {
+          const json = await res.json();
+          fullText = json.answer || json.text || (json.data && json.data.answer) || '';
+        } else {
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          let lastFlush = 0;
 
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
+          const extractChunkText = (obj) => {
+            if (!obj || typeof obj !== 'object') return '';
+            if (typeof obj.answer === 'string') return obj.answer;
+            if (typeof obj.text === 'string') return obj.text;
+            if (obj.data && typeof obj.data.answer === 'string') return obj.data.answer;
+            return '';
+          };
 
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            const jsonStr = line.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
-            try {
-              const data = JSON.parse(jsonStr);
-              if (typeof data.answer === 'string') {
-                fullText += data.answer;
-              } else if (typeof data.text === 'string') {
-                fullText += data.text;
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || '';
+
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith('data:')) continue;
+                const payload = trimmed.slice(5).trim();
+                if (!payload || payload === '[DONE]') continue;
+                try {
+                  const data = JSON.parse(payload);
+                  const chunk = extractChunkText(data);
+                  if (chunk) {
+                    // Difyのagent_message等は累積文が来ることがあるため、接頭辞一致なら置換、それ以外は追記
+                    if (fullText && chunk.startsWith(fullText)) {
+                      fullText = chunk;
+                    } else {
+                      fullText += chunk;
+                    }
+                    const t = Date.now();
+                    if (t - lastFlush > 250) {
+                      lastFlush = t;
+                      await update(aiPostRef, { content: fullText });
+                    }
+                  }
+                } catch (_) {
+                  fullText += payload;
+                }
               }
-              const t = Date.now();
-              if (fullText && t - lastFlush > 250) {
-                lastFlush = t;
-                await update(aiPostRef, { content: fullText });
-              }
-            } catch (_) {}
+            }
+          } catch (streamErr) {
+            console.warn('ストリーミング途中で中断:', streamErr);
+            if (!fullText.trim()) throw streamErr;
           }
         }
 
@@ -826,10 +865,15 @@
         showBanner('🌰 どんぐりが返信しました！', false);
       } catch (err) {
         console.error('どんぐりAI返信エラー:', err);
+        const isAbort = err && err.name === 'AbortError';
+        const rawMsg = isAbort ? 'タイムアウト（60秒）' : (err && err.message ? err.message : '不明なエラー');
+        const hint = rawMsg.includes('Load failed') || rawMsg.includes('Failed to fetch')
+          ? '（WorkersのCORS設定・稼働状況を確認してください）'
+          : '';
         await update(aiPostRef, {
-          content: `（返信に失敗しました: ${err.message || '不明なエラー'}）`
+          content: `（返信に失敗しました: ${rawMsg}${hint}）`
         });
-        showBanner('🌰 どんぐりの返信に失敗しました: ' + (err.message || '不明なエラー'), true);
+        showBanner('🌰 どんぐりの返信に失敗しました: ' + rawMsg, true);
       }
     }
 
