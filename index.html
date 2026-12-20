@@ -705,42 +705,8 @@
     const db = getDatabase(app);
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
-
-    setPersistence(auth, browserLocalPersistence).catch((err) => {
-      console.warn('永続化設定失敗:', err);
-    });
-
-    // ===== 曖昧検索ヘルパー =====
-    function normalizeFuzzyText(str) {
-      if (!str) return '';
-      return String(str)
-        .toLowerCase()
-        .normalize('NFKC')
-        .replace(/\s+/g, '');
-    }
-    function isSubsequenceMatch(queryStr, targetStr) {
-      if (!queryStr) return true;
-      let qi = 0;
-      for (let i = 0; i < targetStr.length && qi < queryStr.length; i++) {
-        if (targetStr[i] === queryStr[qi]) qi++;
-      }
-      return qi === queryStr.length;
-    }
-    function fuzzyMatch(queryRaw, ...fields) {
-      const q = normalizeFuzzyText(queryRaw);
-      if (!q) return true;
-      const combined = fields.map(f => normalizeFuzzyText(f)).join(' ');
-      if (combined.includes(q)) return true;
-      const tokens = q.split(/[\s,、。]+/).filter(Boolean);
-      if (tokens.length > 1 && tokens.every(t => combined.includes(t) || isSubsequenceMatch(t, combined))) {
-        return true;
-      }
-      return isSubsequenceMatch(q, combined);
-    }
-
-    // ===== AI「どんぐり」設定 (Cloudflare Workers Proxy + スレッド文脈理解) =====
-    // 旧Dify APIキーは削除し、Workersプロキシ経由で呼び出します
-    const DONGURI_API_URL = "https://donguri-ai-proxy.katou-noel114514.workers.dev/";
+    // ===== AI「どんぐり」設定 (Cloudflare Workers 中継 + Streaming) =====
+    const DONGURI_PROXY_URL = "https://donguri-ai-proxy.katou-noel114514.workers.dev/";
 
     async function buildThreadContextSummary(threadKey, excludePostId) {
       try {
@@ -784,51 +750,85 @@
       const cleanedQuery = rawContent.replace(/@どんぐり/g, '').trim() || 'この投稿についてどう思う？';
       showBanner('🌰 どんぐりがスレッドを読んで返信を考えています...', false);
 
+      const postsRef = ref(db, `threads/${threadKey}/posts`);
+      const aiPostRef = push(postsRef);
+      const now = Date.now();
+
+      await set(aiPostRef, {
+        author: 'どんぐり',
+        content: '考え中...',
+        createdAt: now,
+        authorEmail: 'ai-donguri@system.local',
+        authorUid: 'ai_donguri_bot',
+        authorRole: 'ai',
+        badgeVisible: true,
+        parentId: parentPostId,
+        file: null
+      });
+
       try {
         const threadContext = await buildThreadContextSummary(threadKey, parentPostId);
         const contextualQuery = threadContext
           ? `${threadContext}\n\n【今回の質問・投稿】\n${cleanedQuery}`
           : cleanedQuery;
 
-        const res = await fetch(DONGURI_API_URL, {
+        const res = await fetch(DONGURI_PROXY_URL, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            inputs: {
-              thread_context: threadContext
-            },
             query: contextualQuery,
-            response_mode: 'blocking',
+            conversationId: '',
             user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
           })
         });
 
-        if (!res.ok) {
+        if (!res.ok || !res.body) {
           throw new Error(`HTTP ${res.status}`);
         }
-        const data = await res.json();
-        const answer = (data && (data.answer || data.reply || data.message)
-          ? String(data.answer || data.reply || data.message).trim()
-          : '') || '（返答を取得できませんでした）';
 
-        const postsRef = ref(db, `threads/${threadKey}/posts`);
-        const aiPostRef = push(postsRef);
-        await set(aiPostRef, {
-          author: 'どんぐり',
-          content: answer,
-          createdAt: Date.now(),
-          authorEmail: 'ai-donguri@system.local',
-          authorUid: 'ai_donguri_bot',
-          authorRole: 'ai',
-          badgeVisible: true,
-          parentId: parentPostId,
-          file: null
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let fullText = '';
+        let lastFlush = 0;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+              const data = JSON.parse(jsonStr);
+              if (typeof data.answer === 'string') {
+                fullText += data.answer;
+              } else if (typeof data.text === 'string') {
+                fullText += data.text;
+              }
+              const t = Date.now();
+              if (fullText && t - lastFlush > 250) {
+                lastFlush = t;
+                await update(aiPostRef, { content: fullText });
+              }
+            } catch (_) {}
+          }
+        }
+
+        await update(aiPostRef, {
+          content: fullText.trim() || '（返答を取得できませんでした）'
         });
         showBanner('🌰 どんぐりが返信しました！', false);
       } catch (err) {
         console.error('どんぐりAI返信エラー:', err);
+        await update(aiPostRef, {
+          content: `（返信に失敗しました: ${err.message || '不明なエラー'}）`
+        });
         showBanner('🌰 どんぐりの返信に失敗しました: ' + (err.message || '不明なエラー'), true);
       }
     }
