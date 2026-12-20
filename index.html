@@ -1070,37 +1070,51 @@
       threadsUnsubscribe = onValue(ref(db, 'threads'), (snapshot) => {
         setConnection(true);
         const threads = [];
-        if (snapshot.exists()) {
-          snapshot.forEach((child) => {
-            const val = child.val();
-            if (!val || typeof val !== 'object') return;
-            const posts = (val.posts && typeof val.posts === 'object') ? val.posts : {};
-            let lastActivityAt = val.lastActivityAt || val.createdAt || 0;
-            Object.entries(posts).forEach(([k, p]) => {
-              if (p?.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt;
-              if (p?.authorRole === 'ai' && currentUser) {
-                const lastRead = readThreadsCache[child.key] || 0;
-                if ((p.createdAt || 0) > lastRead) {
-                  if (!aiUnreadPostsCache[child.key]) aiUnreadPostsCache[child.key] = {};
-                  aiUnreadPostsCache[child.key][k] = true;
-                }
+        const rawRoot = snapshot.val();
+        const entries = rawRoot && typeof rawRoot === 'object'
+          ? (Array.isArray(rawRoot) ? rawRoot.map((v, i) => [String(i), v]) : Object.entries(rawRoot))
+          : [];
+
+        entries.forEach(([key, val]) => {
+          if (!val || typeof val !== 'object') return;
+          const rawPosts = val.posts;
+          const posts = {};
+          if (rawPosts && typeof rawPosts === 'object') {
+            if (Array.isArray(rawPosts)) {
+              rawPosts.forEach((p, i) => { if (p && typeof p === 'object') posts[String(i)] = p; });
+            } else {
+              Object.entries(rawPosts).forEach(([pk, p]) => { if (p && typeof p === 'object') posts[pk] = p; });
+            }
+          }
+
+          let lastActivityAt = Number(val.lastActivityAt || val.createdAt || 0) || 0;
+          Object.entries(posts).forEach(([k, p]) => {
+            const pTime = Number(p?.createdAt || 0) || 0;
+            if (pTime > lastActivityAt) lastActivityAt = pTime;
+            if (p?.authorRole === 'ai' && currentUser) {
+              const lastRead = Number(readThreadsCache[key] || 0) || 0;
+              if (pTime > lastRead) {
+                if (!aiUnreadPostsCache[key]) aiUnreadPostsCache[key] = {};
+                aiUnreadPostsCache[key][k] = true;
               }
-            });
-            threads.push({
-              key: child.key,
-              title: val.title || '（無題）',
-              createdAt: val.createdAt || 0,
-              authorEmail: val.authorEmail || '',
-              authorUid: val.authorUid || '',
-              authorRole: val.authorRole || null,
-              ...val,
-              posts,
-              lastActivityAt
-            });
+            }
           });
-          if (currentUser) saveAiUnreadPosts(currentUser.email, aiUnreadPostsCache);
-        }
-        threads.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+          threads.push({
+            key,
+            title: val.title || '（無題）',
+            createdAt: Number(val.createdAt || 0) || 0,
+            authorEmail: val.authorEmail || '',
+            authorUid: val.authorUid || '',
+            authorRole: val.authorRole || null,
+            ...val,
+            posts,
+            lastActivityAt
+          });
+        });
+
+        if (currentUser) saveAiUnreadPosts(currentUser.email, aiUnreadPostsCache);
+        threads.sort((a, b) => (b.lastActivityAt || b.createdAt || 0) - (a.lastActivityAt || a.createdAt || 0));
         allThreadsCache = threads;
         renderThreadsList();
       }, (err) => {
@@ -1155,8 +1169,15 @@
       postsContainer.innerHTML = '<p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>';
       postsUnsubscribe = onValue(ref(db, `threads/${threadKey}/posts`), (snapshot) => {
         const posts = [];
-        if (snapshot.exists()) snapshot.forEach((c) => posts.push({ key: c.key, ...c.val() }));
-        posts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        const rawPosts = snapshot.val();
+        if (rawPosts && typeof rawPosts === 'object') {
+          if (Array.isArray(rawPosts)) {
+            rawPosts.forEach((p, i) => { if (p && typeof p === 'object') posts.push({ key: String(i), ...p }); });
+          } else {
+            Object.entries(rawPosts).forEach(([k, p]) => { if (p && typeof p === 'object') posts.push({ key: k, ...p }); });
+          }
+        }
+        posts.sort((a, b) => (Number(a.createdAt || 0) || 0) - (Number(b.createdAt || 0) || 0));
         allPostsCache = posts;
         postNumberMap = new Map();
         posts.forEach((p, i) => postNumberMap.set(p.key, i + 1));
