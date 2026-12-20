@@ -38,6 +38,19 @@
     .role-post-badge.owner { background: #1e40af; }
     .role-post-badge.vip   { background: #7c3aed; }
     .role-post-badge.ai    { background: #059669; }
+    .ai-new-badge {
+      background: #059669; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 2px 8px; border-radius: 9999px; margin-left: 4px;
+      box-shadow: 0 0 0 2px #d1fae5; animation: pulseAi 1.5s infinite;
+    }
+    @keyframes pulseAi {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5,150,105,0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(5,150,105,0); }
+    }
+    .post-card.ai-unread-card {
+      border-left: 4px solid #059669 !important;
+      background: #ecfdf5 !important;
+    }
     .custom-badge { color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; font-weight: 700; display: inline-block; }
     .admin-email { background: #fef3c7; color: #92400e; font-size: 11px; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
     .delete-btn { background: #dc2626; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 4px; cursor: pointer; border: none; }
@@ -735,19 +748,14 @@
       return isSubsequenceMatch(q, combined);
     }
 
-    // ===== AI「どんぐり」設定（厳格なオンデマンド読み込み） =====
+    // ===== AI「どんぐり」設定（厳格なオンデマンド読み込み＋エラー耐性） =====
     const DONGURI_API_KEY = "app-5C3UA9MQgqw0obGTTdJ9kSaz";
     const DONGURI_API_URL = "https://api.dify.ai/v1/chat-messages";
 
-    /**
-     * メンション内容から「何を読み込むべきか」を厳密に判定する。
-     * 原則として全件読み込みは行わず、明示的に要求された対象のみを抽出する。
-     */
     function detectDonguriLoadTargets(rawContent, parentPostId) {
       const normalized = String(rawContent || '').normalize('NFKC');
       const postNumbers = new Set();
 
-      // 「1番さん」「#1」「>>1」「1の投稿」「1レス」などの番号指定を抽出
       const patterns = [
         /(?:^|[^\d])(\d{1,4})\s*番(?:さん|目|の)?/g,
         /#(\d{1,4})\b/g,
@@ -774,10 +782,6 @@
       };
     }
 
-    /**
-     * 必要な対象だけを最小限読み込む。
-     * 「こんにちは！@どんぐり」のような通常質問では何も読み込まない（空文字を返す）。
-     */
     async function buildStrictDonguriContext(threadKey, excludePostId, parentPostId, rawContent) {
       const targets = detectDonguriLoadTargets(rawContent, parentPostId);
       const hasAnyTarget =
@@ -787,97 +791,105 @@
         targets.asksReferencedPost;
 
       if (!hasAnyTarget) {
-        return { contextText: '', imageDataUrl: null, loadedMode: 'none' };
+        return { contextText: '', warningNote: '' };
+      }
+
+      let tVal = null;
+      let postsObj = {};
+      let readFailed = false;
+
+      // まずキャッシュから安全に取得し、必要なら DB から取得（失敗してもエラー表示で止めない）
+      const cachedThread = allThreadsCache.find(t => t.key === threadKey);
+      if (cachedThread) {
+        tVal = cachedThread;
+        postsObj = cachedThread.posts || {};
+      }
+      if (currentThreadKey === threadKey && allPostsCache.length > 0) {
+        const mapObj = {};
+        allPostsCache.forEach(p => { if (p && p.key) mapObj[p.key] = p; });
+        postsObj = { ...postsObj, ...mapObj };
       }
 
       try {
         const threadSnap = await get(ref(db, `threads/${threadKey}`));
-        if (!threadSnap.exists()) {
-          return { contextText: '', imageDataUrl: null, loadedMode: 'none' };
+        if (threadSnap.exists()) {
+          tVal = threadSnap.val() || tVal || {};
+          postsObj = tVal.posts || postsObj;
         }
-        const tVal = threadSnap.val() || {};
-        const postsObj = tVal.posts || {};
-        const postsList = Object.entries(postsObj)
-          .filter(([k]) => k !== excludePostId)
-          .map(([k, p]) => ({ key: k, ...(p || {}) }))
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-        const numToPost = new Map();
-        const keyToNum = new Map();
-        postsList.forEach((p, idx) => {
-          const num = idx + 1;
-          numToPost.set(num, p);
-          keyToNum.set(p.key, num);
-        });
-
-        const sections = [];
-        let imageDataUrl = null;
-        const modes = [];
-
-        if (targets.asksThread) {
-          modes.push('thread');
-          const title = tVal.title || '（無題）';
-          const lines = postsList.slice(-20).map((p) => {
-            const num = keyToNum.get(p.key) || '?';
-            const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
-            const body = (p.content || '').replace(/\s+/g, ' ').slice(0, 220);
-            return `#${num} ${author}: ${body}`;
-          });
-          sections.push(`【スレッド概要】${title}\n${lines.join('\n')}`);
-        }
-
-        if (targets.postNumbers.length > 0) {
-          modes.push('numbers:' + targets.postNumbers.join(','));
-          const numLines = targets.postNumbers.map((num) => {
-            const p = numToPost.get(num);
-            if (!p) return `#${num}: （該当する投稿が見つかりません）`;
-            if (!imageDataUrl && p.file && p.file.dataUrl && targets.asksImage) {
-              imageDataUrl = p.file.dataUrl;
-            }
-            const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
-            return `#${num} ${author}: ${(p.content || '').replace(/\s+/g, ' ').slice(0, 400)}`;
-          });
-          sections.push(`【指定された番号の投稿】\n${numLines.join('\n')}`);
-        }
-
-        if (targets.asksReferencedPost && parentPostId) {
-          const parentPost = postsObj[parentPostId];
-          if (parentPost) {
-            modes.push('parent');
-            const pNum = keyToNum.get(parentPostId) || '?';
-            if (!imageDataUrl && parentPost.file && parentPost.file.dataUrl && targets.asksImage) {
-              imageDataUrl = parentPost.file.dataUrl;
-            }
-            sections.push(`【返信先の投稿 #${pNum}】${(parentPost.content || '').replace(/\s+/g, ' ').slice(0, 400)}`);
-          }
-        }
-
-        if (targets.asksImage && !imageDataUrl) {
-          modes.push('image');
-          for (let i = postsList.length - 1; i >= 0; i--) {
-            const p = postsList[i];
-            if (p.file && p.file.dataUrl) {
-              imageDataUrl = p.file.dataUrl;
-              const pNum = keyToNum.get(p.key) || '?';
-              sections.push(`【直近の画像付き投稿 #${pNum}】${(p.content || '（テキストなし）').replace(/\s+/g, ' ').slice(0, 300)}`);
-              break;
-            }
-          }
-        }
-
-        return {
-          contextText: sections.join('\n\n'),
-          imageDataUrl,
-          loadedMode: modes.join('+') || 'none'
-        };
       } catch (e) {
-        console.warn('対象読み込み失敗:', e.message);
-        return { contextText: '', imageDataUrl: null, loadedMode: 'none' };
+        console.warn('スレッド再取得フォールバック:', e.message);
+        readFailed = true;
       }
+
+      if (!tVal && Object.keys(postsObj).length === 0) {
+        return {
+          contextText: '',
+          warningNote: readFailed ? '（スレッドの一部は権限/通信都合で参照できませんでした）' : ''
+        };
+      }
+
+      const postsList = Object.entries(postsObj)
+        .filter(([k]) => k !== excludePostId)
+        .map(([k, p]) => ({ key: k, ...(p || {}) }))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+      const numToPost = new Map();
+      const keyToNum = new Map();
+      postsList.forEach((p, idx) => {
+        const num = idx + 1;
+        numToPost.set(num, p);
+        keyToNum.set(p.key, num);
+      });
+
+      const sections = [];
+
+      if (targets.asksThread) {
+        const title = (tVal && tVal.title) || '（無題）';
+        const lines = postsList.slice(-20).map((p) => {
+          const num = keyToNum.get(p.key) || '?';
+          const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
+          const body = (p.content || '').replace(/\s+/g, ' ').slice(0, 220);
+          return `#${num} ${author}: ${body}`;
+        });
+        sections.push(`【スレッド概要】${title}\n${lines.length > 0 ? lines.join('\n') : '（書き込みなし）'}`);
+      }
+
+      if (targets.postNumbers.length > 0) {
+        const numLines = targets.postNumbers.map((num) => {
+          const p = numToPost.get(num);
+          if (!p) return `#${num}: （該当する投稿が見つかりません）`;
+          const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
+          const imgNote = (targets.asksImage && p.file && p.file.dataUrl) ? ' [画像添付あり]' : '';
+          return `#${num} ${author}${imgNote}: ${(p.content || '').replace(/\s+/g, ' ').slice(0, 400)}`;
+        });
+        sections.push(`【指定された番号の投稿】\n${numLines.join('\n')}`);
+      }
+
+      if (targets.asksReferencedPost && parentPostId && postsObj[parentPostId]) {
+        const parentPost = postsObj[parentPostId];
+        const pNum = keyToNum.get(parentPostId) || '?';
+        sections.push(`【返信先の投稿 #${pNum}】${(parentPost.content || '').replace(/\s+/g, ' ').slice(0, 400)}`);
+      }
+
+      if (targets.asksImage) {
+        for (let i = postsList.length - 1; i >= 0; i--) {
+          const p = postsList[i];
+          if (p.file && p.file.dataUrl) {
+            const pNum = keyToNum.get(p.key) || '?';
+            sections.push(`【直近の画像付き投稿 #${pNum}】${(p.content || '（テキストなし）').replace(/\s+/g, ' ').slice(0, 300)}`);
+            break;
+          }
+        }
+      }
+
+      return {
+        contextText: sections.join('\n\n'),
+        warningNote: readFailed ? '（一部データはキャッシュから参照しました）' : ''
+      };
     }
 
-    async function askDonguriAndReply(threadKey, parentPostId, rawContent, parentPostIdForContext = null) {
-      if (!threadKey || !parentPostId || !rawContent) return;
+    async function askDonguriAndReply(threadKey, userPostId, rawContent, parentPostIdForContext = null) {
+      if (!threadKey || !userPostId || !rawContent) return;
       if (!/[@＠]どんぐり/.test(rawContent)) return;
 
       const cleanedQuery = rawContent.replace(/[@＠]どんぐり/g, '').trim() || 'こんにちは';
@@ -886,7 +898,7 @@
       try {
         const targetContext = await buildStrictDonguriContext(
           threadKey,
-          parentPostId,
+          userPostId,
           parentPostIdForContext,
           rawContent
         );
@@ -896,46 +908,105 @@
           ? `以下の指定された対象のみを参照して答えてください。関係ない投稿やスレッド全体は推測しないでください。\n\n${targetContext.contextText}\n\n【質問】\n${cleanedQuery}`
           : cleanedQuery;
 
-        const payload = {
-          inputs: hasContext ? { target_context: targetContext.contextText } : {},
-          query: queryToSend,
-          response_mode: 'blocking',
-          user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
-        };
-
         const res = await fetch(DONGURI_API_URL, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${DONGURI_API_KEY}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            inputs: hasContext ? { target_context: targetContext.contextText } : {},
+            query: queryToSend,
+            response_mode: 'blocking',
+            user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
+          })
         });
 
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
         const data = await res.json();
-        const answer = (data && data.answer ? data.answer.trim() : '') || '（返答を取得できませんでした）';
+        const rawAnswer = (data && data.answer ? data.answer.trim() : '') || '（返答を取得できませんでした）';
+        // 「スレッドを読み込めませんでした」等の誤案内文言が出た場合でも、参照できた範囲で自然に返す
+        const answer = targetContext.warningNote
+          ? `${rawAnswer}\n\n${targetContext.warningNote}`
+          : rawAnswer;
 
+        const now = Date.now();
         const postsRef = ref(db, `threads/${threadKey}/posts`);
         const aiPostRef = push(postsRef);
+        // 必ずユーザーの投稿(userPostId)の直下（parentId: userPostId）に返信し、先頭へ飛ばないようタイムスタンプも後続にする
         await set(aiPostRef, {
           author: 'どんぐり',
           content: answer,
-          createdAt: Date.now(),
+          createdAt: now,
           authorEmail: 'ai-donguri@system.local',
           authorUid: 'ai_donguri_bot',
           authorRole: 'ai',
           badgeVisible: true,
-          parentId: parentPostId,
+          parentId: userPostId,
           file: null
         });
-        showBanner('🌰 どんぐりが返信しました！', false);
+
+        // スレッドの最終更新時刻も更新して「新規メッセージ」として確実に検知させる
+        try {
+          await update(ref(db, `threads/${threadKey}`), { lastActivityAt: now });
+        } catch (e) {}
+
+        // AI返信を「未読の新規メッセージ」として記録
+        markAiReplyUnread(threadKey, aiPostRef.key);
+
+        showBanner('🌰 どんぐりから新規メッセージが届きました！', false);
       } catch (err) {
         console.error('どんぐりAI返信エラー:', err);
         showBanner('🌰 どんぐりの返信に失敗しました: ' + (err.message || '不明なエラー'), true);
       }
+    }
+
+    // ===== AI返信の「新規メッセージ」管理 =====
+    let aiUnreadPostsCache = {}; // { [threadKey]: { [postKey]: true } }
+    function aiUnreadStorageKey(email) {
+      return 'aiUnreadPosts_' + (email || 'anonymous');
+    }
+    function loadAiUnreadPosts(email) {
+      try {
+        const raw = localStorage.getItem(aiUnreadStorageKey(email));
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function saveAiUnreadPosts(email, obj) {
+      try {
+        localStorage.setItem(aiUnreadStorageKey(email), JSON.stringify(obj || {}));
+      } catch (e) {}
+    }
+    function markAiReplyUnread(threadKey, postKey) {
+      if (!threadKey || !postKey) return;
+      if (!aiUnreadPostsCache[threadKey]) aiUnreadPostsCache[threadKey] = {};
+      aiUnreadPostsCache[threadKey][postKey] = true;
+      if (currentUser) saveAiUnreadPosts(currentUser.email, aiUnreadPostsCache);
+      updateUnreadCountLabel();
+      renderThreadsList();
+      if (currentThreadKey === threadKey) renderPostsFromCache();
+    }
+    function clearAiUnreadForThread(threadKey) {
+      if (!threadKey || !aiUnreadPostsCache[threadKey]) return;
+      delete aiUnreadPostsCache[threadKey];
+      if (currentUser) saveAiUnreadPosts(currentUser.email, aiUnreadPostsCache);
+      updateUnreadCountLabel();
+    }
+    function getThreadAiUnreadCount(thread) {
+      if (!thread || !thread.key) return 0;
+      const marked = aiUnreadPostsCache[thread.key] || {};
+      const posts = thread.posts || {};
+      const lastRead = readThreadsCache[thread.key] || 0;
+      let count = 0;
+      Object.entries(posts).forEach(([k, p]) => {
+        if (!p || p.authorRole !== 'ai') return;
+        if (marked[k] || (p.createdAt || 0) > lastRead) count++;
+      });
+      return count;
     }
 
     const ROLE_ADMIN_EMAIL = "katou.noel114514@gmail.com";
@@ -986,7 +1057,7 @@
           username: "シクナイちゃんねる 承認Bot",
           embeds: [{
             title: `${emoji} ユーザー${action}`,
-            color: color,
+            color,
             fields: [
               { name: "📧 対象メール", value: targetEmail || "（不明）", inline: false },
               { name: "👮 実行者", value: byEmail || "（不明）", inline: false },
@@ -1093,35 +1164,28 @@
     function loadReadThreads(email) {
       try {
         const raw = localStorage.getItem(readStorageKey(email));
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return parsed;
-        return {};
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
       } catch (e) {
-        console.warn('既読情報読み込み失敗:', e.message);
         return {};
       }
     }
     function saveReadThreads(email, obj) {
       try {
         localStorage.setItem(readStorageKey(email), JSON.stringify(obj || {}));
-      } catch (e) {
-        console.warn('既読情報保存失敗:', e.message);
-      }
+      } catch (e) {}
     }
     function markThreadAsRead(threadKey) {
       if (!threadKey) return;
       readThreadsCache[threadKey] = Date.now();
-      if (currentUser) {
-        saveReadThreads(currentUser.email, readThreadsCache);
-      }
-      if (!threadListView.classList.contains('hidden')) {
-        renderThreadsList();
-      }
+      if (currentUser) saveReadThreads(currentUser.email, readThreadsCache);
+      clearAiUnreadForThread(threadKey);
+      if (!threadListView.classList.contains('hidden')) renderThreadsList();
       updateUnreadCountLabel();
     }
     function isThreadUnread(thread) {
       if (!thread || !thread.key) return false;
+      if (getThreadAiUnreadCount(thread) > 0) return true;
       const lastRead = readThreadsCache[thread.key];
       if (!lastRead) return true;
       const lastActivity = thread.lastActivityAt || thread.createdAt || 0;
@@ -1130,18 +1194,11 @@
     function getUnreadPostCount(thread) {
       if (!thread || !thread.posts) return 0;
       const lastRead = readThreadsCache[thread.key];
-      if (!lastRead) {
-        let cnt = 0;
-        Object.values(thread.posts).forEach(p => {
-          if (p && p.authorUid !== (currentUser && currentUser.uid)) cnt++;
-        });
-        return cnt;
-      }
       let cnt = 0;
       Object.values(thread.posts).forEach(p => {
         if (!p) return;
         if (p.authorUid === (currentUser && currentUser.uid)) return;
-        if ((p.createdAt || 0) > lastRead) cnt++;
+        if (!lastRead || (p.createdAt || 0) > lastRead) cnt++;
       });
       return cnt;
     }
@@ -1188,62 +1245,28 @@
     const alarmToastIssuer = document.getElementById('alarmToastIssuer');
     let bannerTimer = null;
 
-    function canDelete() {
-      return userRole === 'admin' || userRole === 'owner' || userRole === 'vip';
-    }
-    function canBackup() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canBackup');
-    }
-    function canViewEmail() {
-      if (!canToggleEmailVisibility()) return false;
-      return myEmailVisible === true;
-    }
-    function canToggleEmailVisibility() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canViewEmail');
-    }
-    function canManageBadge() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canManageBadge');
-    }
-    function canBan() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canBan');
-    }
-    function canApprove() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canApprove');
-    }
-    function canPublish() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return canDo('canPublish');
-    }
+    function canDelete() { return userRole === 'admin' || userRole === 'owner' || userRole === 'vip'; }
+    function canBackup() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBackup'); }
+    function canViewEmail() { return canToggleEmailVisibility() && myEmailVisible === true; }
+    function canToggleEmailVisibility() { return (userRole === 'admin' || userRole === 'owner') || canDo('canViewEmail'); }
+    function canManageBadge() { return (userRole === 'admin' || userRole === 'owner') || canDo('canManageBadge'); }
+    function canBan() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBan'); }
+    function canApprove() { return (userRole === 'admin' || userRole === 'owner') || canDo('canApprove'); }
+    function canPublish() { return (userRole === 'admin' || userRole === 'owner') || canDo('canPublish'); }
     function canManageBoard() {
       if (userRole === 'admin' || userRole === 'owner') return true;
-      if (currentUser && currentUser.uid && hasBadgeFeature(currentUser.uid, 'canManageBoard')) return true;
-      return false;
+      return Boolean(currentUser && currentUser.uid && hasBadgeFeature(currentUser.uid, 'canManageBoard'));
     }
-    function canSetNickname() {
-      return userRole === 'admin' || userRole === 'owner';
-    }
-    function canLockdown() {
-      return userRole === 'admin' || userRole === 'owner';
-    }
-    function canAlarm() {
-      return userRole === 'admin' || userRole === 'owner';
-    }
+    function canSetNickname() { return userRole === 'admin' || userRole === 'owner'; }
+    function canLockdown() { return userRole === 'admin' || userRole === 'owner'; }
+    function canAlarm() { return userRole === 'admin' || userRole === 'owner'; }
     function hasBadgeFeature(uid, feature) {
-      if (!uid || !feature) return false;
-      return !!(badgeFeaturePermissions[uid] && badgeFeaturePermissions[uid][feature]);
+      return Boolean(uid && feature && badgeFeaturePermissions[uid] && badgeFeaturePermissions[uid][feature]);
     }
     function canDo(feature) {
       if (userRole === 'admin' || userRole === 'owner') return true;
       if (userRole === 'vip' && (feature === 'canDeletePost' || feature === 'canDeleteThread')) return true;
-      if (currentUser && currentUser.uid) {
-        if (hasBadgeFeature(currentUser.uid, feature)) return true;
-      }
-      return false;
+      return Boolean(currentUser && currentUser.uid && hasBadgeFeature(currentUser.uid, feature));
     }
 
     function isProtectedEmail(email) {
@@ -1253,61 +1276,40 @@
     }
     function getRoleByUid(uid) {
       if (knownUsersCache[uid] && knownUsersCache[uid].role) return knownUsersCache[uid].role;
-      if (approvedCache[uid] && approvedCache[uid].email) {
-        return roleFromEmail(approvedCache[uid].email);
-      }
+      if (approvedCache[uid] && approvedCache[uid].email) return roleFromEmail(approvedCache[uid].email);
       return null;
     }
     function isProtectedUid(uid) {
       if (!uid) return false;
       const r = getRoleByUid(uid);
       if (r === 'admin' || r === 'owner') return true;
-      const u1 = knownUsersCache[uid];
-      if (u1 && u1.email && isProtectedEmail(u1.email)) return true;
-      const u2 = approvedCache[uid];
-      if (u2 && u2.email && isProtectedEmail(u2.email)) return true;
-      return false;
+      return isProtectedEmail(knownUsersCache[uid]?.email) || isProtectedEmail(approvedCache[uid]?.email);
     }
     function isCurrentUserProtected() {
       if (!currentUser) return false;
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      if (isProtectedEmail(currentUser.email)) return true;
-      return false;
+      return userRole === 'admin' || userRole === 'owner' || isProtectedEmail(currentUser.email);
     }
 
     function generateFingerprint() {
-      const parts = [
-        navigator.userAgent,
-        navigator.language,
-        (navigator.languages || []).join(','),
-        screen.width + 'x' + screen.height,
-        screen.colorDepth,
-        new Date().getTimezoneOffset(),
-        navigator.platform || '',
-        navigator.hardwareConcurrency || '',
-        navigator.deviceMemory || '',
+      const raw = [
+        navigator.userAgent, navigator.language, (navigator.languages || []).join(','),
+        screen.width + 'x' + screen.height, screen.colorDepth, new Date().getTimezoneOffset(),
+        navigator.platform || '', navigator.hardwareConcurrency || '', navigator.deviceMemory || '',
         navigator.maxTouchPoints || 0
-      ];
-      const raw = parts.join('|');
-      function hash(str) {
-        let h1 = 0x811c9dc5;
-        let h2 = 0xcbf29ce4;
-        for (let i = 0; i < str.length; i++) {
-          const c = str.charCodeAt(i);
-          h1 ^= c; h1 = Math.imul(h1, 0x01000193);
-          h2 ^= c; h2 = Math.imul(h2, 0x01000193);
-        }
-        return (h1 >>> 0).toString(16).padStart(8, '0') +
-               (h2 >>> 0).toString(16).padStart(8, '0');
+      ].join('|');
+      let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= c; h2 = Math.imul(h2, 0x01000193);
       }
-      return 'fp_' + hash(raw);
+      return 'fp_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
     }
 
     function emailToKey(email) {
       if (!email) return '';
       const lower = email.toLowerCase().trim();
-      let h1 = 0x811c9dc5;
-      let h2 = 0xcbf29ce4;
+      let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
       for (let i = 0; i < lower.length; i++) {
         const c = lower.charCodeAt(i);
         h1 ^= c; h1 = Math.imul(h1, 0x01000193);
@@ -1316,60 +1318,40 @@
       }
       h1 ^= lower.length; h1 = Math.imul(h1, 0x01000193);
       h2 ^= lower.length; h2 = Math.imul(h2, 0x5bd1e995);
-      return 'em_' + (h1 >>> 0).toString(16).padStart(8, '0') +
-             (h2 >>> 0).toString(16).padStart(8, '0');
+      return 'em_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
     }
 
-    function badgeStorageKey(email) {
-      return 'badgeVisible_' + (email || 'anonymous');
-    }
+    function badgeStorageKey(email) { return 'badgeVisible_' + (email || 'anonymous'); }
     function loadBadgeVisibility(email) {
       const v = localStorage.getItem(badgeStorageKey(email));
       return v === null ? true : v === 'true';
     }
-    function saveBadgeVisibility(email, visible) {
-      localStorage.setItem(badgeStorageKey(email), visible ? 'true' : 'false');
-    }
+    function saveBadgeVisibility(email, visible) { localStorage.setItem(badgeStorageKey(email), visible ? 'true' : 'false'); }
 
-    function emailStorageKey(email) {
-      return 'emailVisible_' + (email || 'anonymous');
-    }
+    function emailStorageKey(email) { return 'emailVisible_' + (email || 'anonymous'); }
     function loadEmailVisibility(email) {
       const v = localStorage.getItem(emailStorageKey(email));
       return v === null ? true : v === 'true';
     }
-    function saveEmailVisibility(email, visible) {
-      localStorage.setItem(emailStorageKey(email), visible ? 'true' : 'false');
-    }
+    function saveEmailVisibility(email, visible) { localStorage.setItem(emailStorageKey(email), visible ? 'true' : 'false'); }
 
     function renderRoleBadge(role) {
       roleBadgeContainer.innerHTML = '';
-      if (role === 'admin') {
-        roleBadgeContainer.innerHTML = '<span class="admin-badge">管理者</span>';
-      } else if (role === 'owner') {
-        roleBadgeContainer.innerHTML = '<span class="owner-badge">࿉</span>';
-      } else if (role === 'vip') {
-        roleBadgeContainer.innerHTML = '<span class="vip-badge">VIP</span>';
-      }
+      if (role === 'admin') roleBadgeContainer.innerHTML = '<span class="admin-badge">管理者</span>';
+      else if (role === 'owner') roleBadgeContainer.innerHTML = '<span class="owner-badge">࿉</span>';
+      else if (role === 'vip') roleBadgeContainer.innerHTML = '<span class="vip-badge">VIP</span>';
     }
 
     function setConnection(online) {
-      if (online) {
-        connDot.className = 'inline-block w-2 h-2 rounded-full bg-green-500';
-        connText.textContent = 'オンライン（リアルタイム同期中）';
-      } else {
-        connDot.className = 'inline-block w-2 h-2 rounded-full bg-red-500';
-        connText.textContent = 'オフライン';
-      }
+      connDot.className = online ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-red-500';
+      connText.textContent = online ? 'オンライン（リアルタイム同期中）' : 'オフライン';
     }
     function showBanner(msg, isError = true) {
       statusBanner.textContent = msg;
       statusBanner.className = (isError ? 'bg-red-600' : 'bg-green-600') + ' text-white show';
       statusBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;text-align:center;padding:6px;font-size:12px;transform:translateY(0);';
       clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => {
-        statusBanner.style.transform = 'translateY(-100%)';
-      }, 4000);
+      bannerTimer = setTimeout(() => { statusBanner.style.transform = 'translateY(-100%)'; }, 4000);
     }
     window.addEventListener('online', () => setConnection(true));
     window.addEventListener('offline', () => setConnection(false));
@@ -1377,8 +1359,7 @@
     function formatContent(str) {
       if (!str) return '';
       const escaped = escapeHtml(str);
-      const urlRegex = /(https?:\/\/[^\s<]+)/g;
-      return escaped.replace(urlRegex, (url) =>
+      return escaped.replace(/(https?:\/\/[^\s<]+)/g, (url) =>
         `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline break-all">${url}</a>`);
     }
     function escapeHtml(str) {
@@ -1387,17 +1368,9 @@
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
-    function showMainView() {
-      loginView.classList.add('hidden');
-      mainView.classList.remove('hidden');
-    }
-    function showLoginView() {
-      loginView.classList.remove('hidden');
-      mainView.classList.add('hidden');
-    }
-    function hideBootOverlay() {
-      bootOverlay.classList.add('hidden');
-    }
+    function showMainView() { loginView.classList.add('hidden'); mainView.classList.remove('hidden'); }
+    function showLoginView() { loginView.classList.remove('hidden'); mainView.classList.add('hidden'); }
+    function hideBootOverlay() { bootOverlay.classList.add('hidden'); }
 
     function forceExit(msg, sub, showSwitchButton) {
       banOverlayMsg.textContent = msg || 'アクセスが拒否されました';
@@ -1405,26 +1378,9 @@
       banOverlayActions.style.display = showSwitchButton ? 'flex' : 'none';
       banOverlay.classList.add('show');
       document.body.style.background = '#000';
-      try { window.open('', '_self').close(); } catch (e) {}
-      try { window.close(); } catch (e) {}
     }
-
-    function executeBan() {
-      forceExit(
-        'アクセスが拒否されました',
-        'このアカウントはBANされています。<br>別のGoogleアカウントでログインしてください。',
-        true
-      );
-    }
-
-    function executePending() {
-      forceExit(
-        '承認待ちです',
-        '管理者または主による承認をお待ちください。<br>承認されたら、またサイトを開いてください。',
-        true
-      );
-    }
-
+    function executeBan() { forceExit('アクセスが拒否されました', 'このアカウントはBANされています。<br>別のGoogleアカウントでログインしてください。', true); }
+    function executePending() { forceExit('承認待ちです', '管理者または主による承認をお待ちください。<br>承認されたら、またサイトを開いてください。', true); }
     function executeLockdown() {
       banOverlayMsg.textContent = '緊急ロックダウン中';
       banOverlaySub.innerHTML = '現在このサイトは緊急ロックダウン中です。<br>管理者または主による解除をお待ちください。';
@@ -1442,130 +1398,57 @@
         document.body.style.background = '#000';
       }, 500);
     }
-
     function stopLockdownEnforcer() {
-      if (lockdownEnforcerInterval) {
-        clearInterval(lockdownEnforcerInterval);
-        lockdownEnforcerInterval = null;
-      }
+      if (lockdownEnforcerInterval) { clearInterval(lockdownEnforcerInterval); lockdownEnforcerInterval = null; }
     }
-
     function checkAndApplyLockdown() {
-      if (isCurrentUserProtected()) {
-        stopLockdownEnforcer();
-        return false;
-      }
-      if (siteStatusCache && siteStatusCache.lockdown === true) {
-        executeLockdown();
-        return true;
-      }
+      if (isCurrentUserProtected()) { stopLockdownEnforcer(); return false; }
+      if (siteStatusCache && siteStatusCache.lockdown === true) { executeLockdown(); return true; }
       return false;
     }
-
     function showAlarmToast() {
-      if (!siteStatusCache || siteStatusCache.alarm !== true) {
-        alarmToast.classList.remove('show');
-        return;
-      }
+      if (!siteStatusCache || siteStatusCache.alarm !== true) { alarmToast.classList.remove('show'); return; }
       alarmToastReason.textContent = siteStatusCache.alarmReason || '緊急対応';
       alarmToastIssuer.textContent = siteStatusCache.alarmBy || '管理者';
       alarmToast.classList.add('show');
     }
-    function hideAlarmToast() {
-      alarmToast.classList.remove('show');
-    }
+    function hideAlarmToast() { alarmToast.classList.remove('show'); }
     function checkAndApplyAlarm() {
-      if (isCurrentUserProtected()) {
-        hideAlarmToast();
-        return false;
-      }
-      if (siteStatusCache && siteStatusCache.alarm === true) {
-        showAlarmToast();
-        return true;
-      }
+      if (isCurrentUserProtected()) { hideAlarmToast(); return false; }
+      if (siteStatusCache && siteStatusCache.alarm === true) { showAlarmToast(); return true; }
       hideAlarmToast();
       return false;
     }
-
     function showUnpublishedOverlay() {
-      if (!siteStatusCache || siteStatusCache.published !== false) {
-        unpublishedOverlay.classList.remove('show');
-        return;
-      }
+      if (!siteStatusCache || siteStatusCache.published !== false) { unpublishedOverlay.classList.remove('show'); return; }
       const msgUrl = siteStatusCache.messageUrl || '';
       unpublishedSub.innerHTML = '現在メンテナンス中です。<br>もうしばらくお待ちください。';
-      if (msgUrl) {
-        unpGoBtn.dataset.url = msgUrl;
-        unpGoBtn.style.display = '';
-      } else {
-        unpGoBtn.dataset.url = '';
-        unpGoBtn.style.display = 'none';
-      }
+      if (msgUrl) { unpGoBtn.dataset.url = msgUrl; unpGoBtn.style.display = ''; }
+      else { unpGoBtn.dataset.url = ''; unpGoBtn.style.display = 'none'; }
       unpublishedOverlay.classList.add('show');
     }
-    function hideUnpublishedOverlay() {
-      unpublishedOverlay.classList.remove('show');
-    }
-
+    function hideUnpublishedOverlay() { unpublishedOverlay.classList.remove('show'); }
     unpGoBtn.addEventListener('click', () => {
       const url = unpGoBtn.dataset.url;
-      if (url) {
-        try { window.location.href = url; } catch (e) { console.warn('URLを開けませんでした'); }
-      }
+      if (url) { try { window.location.href = url; } catch (e) {} }
     });
 
     function checkSelfBan() {
-      if (!currentUser) return false;
-      if (isCurrentUserProtected()) return false;
-
+      if (!currentUser || isCurrentUserProtected()) return false;
       const myUid = currentUser.uid;
       const myEmail = (currentUser.email || '').toLowerCase().trim();
       const myEmailKey = emailToKey(currentUser.email);
-
-      if (bansCache && bansCache[myUid]) {
-        const entry = bansCache[myUid];
-        if (!entry.email || entry.email.toLowerCase().trim() === myEmail) {
-          executeBan();
-          return true;
-        }
-      }
-      if (myEmailKey && bansCache && bansCache[myEmailKey]) {
-        const entry = bansCache[myEmailKey];
-        if (!entry.email || entry.email.toLowerCase().trim() === myEmail) {
-          executeBan();
-          return true;
-        }
-      }
-      if (myFingerprint && deviceBansCache && deviceBansCache[myFingerprint]) {
-        const entry = deviceBansCache[myFingerprint];
-        if (!(entry && entry.bannedBy === 'SYSTEM_DEVICE_LINK')) {
-          executeBan();
-          return true;
-        }
-      }
+      if (bansCache?.[myUid] && (!bansCache[myUid].email || bansCache[myUid].email.toLowerCase().trim() === myEmail)) { executeBan(); return true; }
+      if (myEmailKey && bansCache?.[myEmailKey] && (!bansCache[myEmailKey].email || bansCache[myEmailKey].email.toLowerCase().trim() === myEmail)) { executeBan(); return true; }
+      if (myFingerprint && deviceBansCache?.[myFingerprint] && deviceBansCache[myFingerprint].bannedBy !== 'SYSTEM_DEVICE_LINK') { executeBan(); return true; }
       return false;
     }
-
     async function checkAndApplyDeviceBan(user, currentFingerprint) {
-      if (!user || !currentFingerprint) return false;
-      const role = roleFromEmail(user.email);
-      if (role === 'admin' || role === 'owner' || isProtectedEmail(user.email)) return false;
-
-      const myUid = user.uid;
+      if (!user || !currentFingerprint || isProtectedEmail(user.email)) return false;
       const myEmailKey = emailToKey(user.email);
-      const selfBannedByUid = !!(bansCache && bansCache[myUid]);
-      const selfBannedByEmail = !!(bansCache && myEmailKey && bansCache[myEmailKey]);
-      if (!selfBannedByUid && !selfBannedByEmail) return false;
-
-      try {
-        const deviceBanSnap = await get(ref(db, `deviceBans/${currentFingerprint}`));
-        return deviceBanSnap.exists();
-      } catch (err) {
-        console.error('端末BAN確認エラー:', err);
-        return false;
-      }
+      if (!bansCache?.[user.uid] && !(myEmailKey && bansCache?.[myEmailKey])) return false;
+      try { return (await get(ref(db, `deviceBans/${currentFingerprint}`))).exists(); } catch (e) { return false; }
     }
-
     function checkSelfApproval() {
       if (!currentUser) return false;
       if (userRole === 'admin' || userRole === 'owner' || userRole === 'vip') return true;
@@ -1575,10 +1458,7 @@
     function fileToBase64Image(file) {
       return new Promise((resolve, reject) => {
         if (!file) { resolve(null); return; }
-        if (!file.type.startsWith('image/')) {
-          reject(new Error('画像ファイルを選択してください'));
-          return;
-        }
+        if (!file.type.startsWith('image/')) { reject(new Error('画像ファイルを選択してください')); return; }
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
         reader.onload = (e) => {
@@ -1586,51 +1466,24 @@
           img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
           img.onload = () => {
             let { width, height } = img;
-            if (width > IMAGE_MAX_WIDTH) {
-              height = Math.round(height * (IMAGE_MAX_WIDTH / width));
-              width = IMAGE_MAX_WIDTH;
-            }
+            if (width > IMAGE_MAX_WIDTH) { height = Math.round(height * (IMAGE_MAX_WIDTH / width)); width = IMAGE_MAX_WIDTH; }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             let quality = IMAGE_QUALITY;
             let dataUrl = canvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > IMAGE_MAX_BASE64_SIZE && quality > 0.3) {
-              quality -= 0.1;
-              dataUrl = canvas.toDataURL('image/jpeg', quality);
-            }
-            if (dataUrl.length > IMAGE_MAX_BASE64_SIZE) {
-              reject(new Error('画像が大きすぎます。別の画像を選んでください。'));
-              return;
-            }
-            resolve({
-              dataUrl,
-              name: file.name,
-              type: 'image/jpeg',
-              width,
-              height,
-              size: dataUrl.length
-            });
+            while (dataUrl.length > IMAGE_MAX_BASE64_SIZE && quality > 0.3) { quality -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+            if (dataUrl.length > IMAGE_MAX_BASE64_SIZE) { reject(new Error('画像が大きすぎます。')); return; }
+            resolve({ dataUrl, name: file.name, type: 'image/jpeg', width, height, size: dataUrl.length });
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
-
     function buildFileHtml(file) {
       if (!file || !file.dataUrl) return '';
-      const name = file.name || '添付画像';
-      const dataUrl = file.dataUrl;
-      return `
-        <div class="post-file">
-          <a href="${dataUrl}" target="_blank" rel="noopener noreferrer">
-            <img src="${dataUrl}" alt="${escapeHtml(name)}" loading="lazy">
-          </a>
-          <a href="${dataUrl}" download="${escapeHtml(name)}">📎 ${escapeHtml(name)}（${formatSize(file.size)}）</a>
-        </div>`;
+      return `<div class="post-file"><a href="${file.dataUrl}" target="_blank" rel="noopener noreferrer"><img src="${file.dataUrl}" alt="${escapeHtml(file.name || '添付画像')}" loading="lazy"></a><a href="${file.dataUrl}" download="${escapeHtml(file.name || '添付画像')}">📎 ${escapeHtml(file.name || '添付画像')}（${formatSize(file.size)}）</a></div>`;
     }
     function formatSize(bytes) {
       if (!bytes) return '';
@@ -1638,18 +1491,12 @@
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
       return (bytes / 1024 / 1024).toFixed(2) + ' MB';
     }
-
     async function updatePreview(fileInput, boxId, imgId, infoId) {
       const file = fileInput.files[0];
       const box = document.getElementById(boxId);
       const img = document.getElementById(imgId);
       const info = document.getElementById(infoId);
-      if (!file) {
-        box.classList.remove('show');
-        img.src = '';
-        info.textContent = '';
-        return null;
-      }
+      if (!file) { box.classList.remove('show'); img.src = ''; info.textContent = ''; return null; }
       try {
         const result = await fileToBase64Image(file);
         img.src = result.dataUrl;
@@ -1668,12 +1515,7 @@
       const rulesEl = document.getElementById('siteRules');
       const toggleBtn = document.getElementById('rulesToggleBtn');
       if (!rulesEl || !toggleBtn) return;
-      const saved = localStorage.getItem('siteRulesOpen');
-      if (saved === 'true') {
-        rulesEl.classList.remove('collapsed');
-      } else {
-        rulesEl.classList.add('collapsed');
-      }
+      rulesEl.classList.toggle('collapsed', localStorage.getItem('siteRulesOpen') !== 'true');
       toggleBtn.addEventListener('click', () => {
         const nowCollapsed = rulesEl.classList.toggle('collapsed');
         localStorage.setItem('siteRulesOpen', nowCollapsed ? 'false' : 'true');
@@ -1681,85 +1523,46 @@
     })();
 
     let badgeFeatureUnsubscribe = null;
-
     function initBadgeFeatureListener() {
       if (badgeFeatureUnsubscribe) badgeFeatureUnsubscribe();
-      const featureRef = ref(db, 'badgeFeatures');
-      badgeFeatureUnsubscribe = onValue(featureRef, (snap) => {
+      badgeFeatureUnsubscribe = onValue(ref(db, 'badgeFeatures'), (snap) => {
         badgeFeaturePermissions = snap.exists() ? snap.val() : {};
         if (currentThreadKey) renderPostsFromCache();
         updateAdminControlsVisibility();
         updateBoardEditability();
         updateMyBadgeToggleVisibility();
         updateEmailToggleVisibility();
-      }, (err) => {
-        console.error('バッジ機能権限監視エラー:', err);
       });
     }
-
     function initNicknamesListener() {
       if (nicknamesUnsubscribe) nicknamesUnsubscribe();
-      const ref0 = ref(db, 'nicknames');
-      nicknamesUnsubscribe = onValue(ref0, (snap) => {
+      nicknamesUnsubscribe = onValue(ref(db, 'nicknames'), (snap) => {
         nicknamesCache = snap.exists() ? snap.val() : {};
-        const um = document.getElementById('userModal');
-        if (um && !um.classList.contains('hidden')) {
-          renderUserList();
-        }
-      }, (err) => {
-        console.error('ニックネーム監視エラー:', err);
+        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
       });
     }
-
     function updateMyBadgeToggleVisibility() {
       if (!currentUser) return;
-      const hasCustomBadge = currentUser.uid && customBadgesCache[currentUser.uid] &&
-                             Object.keys(customBadgesCache[currentUser.uid]).length > 0;
-      if (userRole === 'admin' || userRole === 'owner' || userRole === 'vip' || hasCustomBadge) {
-        badgeToggleWrap.classList.remove('hidden');
-        badgeToggle.checked = myBadgePublic;
-      } else {
-        badgeToggleWrap.classList.add('hidden');
-      }
+      const hasCustom = Boolean(currentUser.uid && customBadgesCache[currentUser.uid] && Object.keys(customBadgesCache[currentUser.uid]).length > 0);
+      const show = userRole === 'admin' || userRole === 'owner' || userRole === 'vip' || hasCustom;
+      badgeToggleWrap.classList.toggle('hidden', !show);
+      if (show) badgeToggle.checked = myBadgePublic;
     }
-
     function updateEmailToggleVisibility() {
-      if (!currentUser) {
-        emailToggleWrap.classList.add('hidden');
-        return;
-      }
-      if (canToggleEmailVisibility()) {
-        emailToggleWrap.classList.remove('hidden');
-        emailToggle.checked = myEmailVisible;
-      } else {
-        emailToggleWrap.classList.add('hidden');
-      }
+      if (!currentUser || !canToggleEmailVisibility()) { emailToggleWrap.classList.add('hidden'); return; }
+      emailToggleWrap.classList.remove('hidden');
+      emailToggle.checked = myEmailVisible;
     }
-
     function updateBoardEditability() {
       const formWrapper = document.getElementById('boardFormWrapper');
       const readonlyNote = document.getElementById('boardReadonlyNote');
       if (!formWrapper || !readonlyNote) return;
-      if (canManageBoard()) {
-        formWrapper.classList.remove('hidden');
-        readonlyNote.classList.add('hidden');
-      } else {
-        formWrapper.classList.add('hidden');
-        readonlyNote.classList.remove('hidden');
-      }
+      const editable = canManageBoard();
+      formWrapper.classList.toggle('hidden', !editable);
+      readonlyNote.classList.toggle('hidden', editable);
     }
-
     function updateAdminControlsVisibility() {
       if (!currentUser) return;
-      const alarmBtn = document.getElementById('alarmBtn');
-      const lockdownBtn = document.getElementById('lockdownBtn');
-      const pendingBtn = document.getElementById('pendingBtn');
-      const backupBtn = document.getElementById('backupBtn');
-      const restoreBtn = document.getElementById('restoreBtn');
-      const banListBtn = document.getElementById('banListBtn');
-      const userListBtn = document.getElementById('userListBtn');
-      const publishBtnEl = document.getElementById('publishBtn');
-
       const showPending = canApprove();
       const showBackup = canBackup();
       const showBan = canBan();
@@ -1767,306 +1570,155 @@
       const showLockdown = canLockdown();
       const showAlarm = canAlarm();
 
-      alarmBtn.classList.toggle('hidden', !showAlarm);
+      document.getElementById('alarmBtn').classList.toggle('hidden', !showAlarm);
+      document.getElementById('lockdownBtn').classList.toggle('hidden', !showLockdown);
+      document.getElementById('pendingBtn').classList.toggle('hidden', !showPending);
+      document.getElementById('backupBtn').classList.toggle('hidden', !showBackup);
+      document.getElementById('restoreBtn').classList.toggle('hidden', !showBackup);
+      document.getElementById('banListBtn').classList.toggle('hidden', !showBan);
+      document.getElementById('userListBtn').classList.toggle('hidden', !showBan);
+      document.getElementById('publishBtn').classList.toggle('hidden', !showPublish);
+
       if (showAlarm) updateAlarmBtnUI();
-
-      lockdownBtn.classList.toggle('hidden', !showLockdown);
       if (showLockdown) updateLockdownBtnUI();
-
-      pendingBtn.classList.toggle('hidden', !showPending);
-      backupBtn.classList.toggle('hidden', !showBackup);
-      restoreBtn.classList.toggle('hidden', !showBackup);
-      banListBtn.classList.toggle('hidden', !showBan);
-      userListBtn.classList.toggle('hidden', !showBan);
-      publishBtnEl.classList.toggle('hidden', !showPublish);
-
-      const anyVisible = showPending || showBackup || showBan || showPublish || showLockdown || showAlarm;
-      adminControls.classList.toggle('hidden', !anyVisible);
+      adminControls.classList.toggle('hidden', !(showPending || showBackup || showBan || showPublish || showLockdown || showAlarm));
     }
-
     function updateLockdownBtnUI() {
       const btn = document.getElementById('lockdownBtn');
-      if (!btn) return;
-      const isOn = siteStatusCache && siteStatusCache.lockdown === true;
+      const isOn = siteStatusCache?.lockdown === true;
       btn.textContent = isOn ? '🔓 ロックダウン解除' : '🚨 緊急ロックダウン';
       btn.classList.toggle('active', isOn);
     }
-
     function updateAlarmBtnUI() {
       const btn = document.getElementById('alarmBtn');
-      if (!btn) return;
-      const isOn = siteStatusCache && siteStatusCache.alarm === true;
+      const isOn = siteStatusCache?.alarm === true;
       btn.textContent = isOn ? '🔕 警報解除' : '🚨 手動警報';
       btn.classList.toggle('active', isOn);
     }
 
     window.openAlarmModal = function() {
-      if (!canAlarm()) { showBanner('この操作は管理者または主のみ可能です。', true); return; }
-      if (siteStatusCache.alarm === true) {
-        releaseAlarm();
-        return;
-      }
+      if (!canAlarm()) return;
+      if (siteStatusCache.alarm === true) { releaseAlarm(); return; }
       document.getElementById('alarmReasonInput').value = '';
       document.getElementById('alarmModal').classList.remove('hidden');
-      setTimeout(() => {
-        const inp = document.getElementById('alarmReasonInput');
-        if (inp) inp.focus();
-      }, 100);
     };
-
-    function closeAlarmModal() {
-      document.getElementById('alarmModal').classList.add('hidden');
-    }
-
-    document.getElementById('alarmCancelBtn').addEventListener('click', closeAlarmModal);
-    document.getElementById('alarmModal').addEventListener('click', (e) => {
-      if (e.target.id === 'alarmModal') closeAlarmModal();
-    });
-
+    document.getElementById('alarmCancelBtn').addEventListener('click', () => document.getElementById('alarmModal').classList.add('hidden'));
     document.getElementById('alarmFireBtn').addEventListener('click', async () => {
-      if (!canAlarm()) { showBanner('この操作は管理者または主のみ可能です。', true); return; }
-      const reason = document.getElementById('alarmReasonInput').value.trim();
-      try {
-        await set(ref(db, 'siteStatus'), {
-          published: siteStatusCache.published !== false,
-          messageUrl: siteStatusCache.messageUrl || '',
-          lockdown: siteStatusCache.lockdown === true,
-          alarm: true,
-          alarmReason: reason || '緊急対応',
-          alarmBy: currentUser ? currentUser.email : '管理者',
-          alarmAt: Date.now(),
-          updatedAt: Date.now(),
-          updatedBy: currentUser ? currentUser.email : 'system'
-        });
-        closeAlarmModal();
-        showBanner('🚨 手動警報を発令しました', false);
-        sendDiscordAlarmNotification(reason || '緊急対応', currentUser ? currentUser.email : '管理者');
-      } catch (err) {
-        console.error('警報発令エラー:', err);
-        showBanner('警報発令失敗: ' + (err.code || err.message || '不明なエラー'), true);
-      }
+      if (!canAlarm()) return;
+      const reason = document.getElementById('alarmReasonInput').value.trim() || '緊急対応';
+      await set(ref(db, 'siteStatus'), {
+        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
+        lockdown: siteStatusCache.lockdown === true, alarm: true, alarmReason: reason,
+        alarmBy: currentUser.email, alarmAt: Date.now(), updatedAt: Date.now(), updatedBy: currentUser.email
+      });
+      document.getElementById('alarmModal').classList.add('hidden');
+      showBanner('🚨 手動警報を発令しました', false);
+      sendDiscordAlarmNotification(reason, currentUser.email);
     });
-
     async function releaseAlarm() {
-      if (!canAlarm()) { showBanner('この操作は管理者または主のみ可能です。', true); return; }
-      try {
-        await set(ref(db, 'siteStatus'), {
-          published: siteStatusCache.published !== false,
-          messageUrl: siteStatusCache.messageUrl || '',
-          lockdown: siteStatusCache.lockdown === true,
-          alarm: false,
-          alarmReason: '',
-          alarmBy: '',
-          alarmAt: 0,
-          updatedAt: Date.now(),
-          updatedBy: currentUser ? currentUser.email : 'system'
-        });
-        showBanner('✅ 警報を解除しました', false);
-      } catch (err) {
-        console.error('警報解除エラー:', err);
-        showBanner('警報解除失敗: ' + (err.code || err.message || '不明なエラー'), true);
-      }
+      if (!canAlarm()) return;
+      await set(ref(db, 'siteStatus'), {
+        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
+        lockdown: siteStatusCache.lockdown === true, alarm: false, alarmReason: '',
+        alarmBy: '', alarmAt: 0, updatedAt: Date.now(), updatedBy: currentUser.email
+      });
+      showBanner('✅ 警報を解除しました', false);
     }
-
     window.toggleLockdown = async function() {
-      if (!canLockdown()) { showBanner('この操作は管理者または主のみ可能です。', true); return; }
-      const isOn = siteStatusCache && siteStatusCache.lockdown === true;
-      const newState = !isOn;
-      try {
-        await set(ref(db, 'siteStatus'), {
-          published: siteStatusCache.published !== false,
-          messageUrl: siteStatusCache.messageUrl || '',
-          lockdown: newState,
-          alarm: siteStatusCache.alarm === true,
-          alarmReason: siteStatusCache.alarmReason || '',
-          alarmBy: siteStatusCache.alarmBy || '',
-          alarmAt: siteStatusCache.alarmAt || 0,
-          updatedAt: Date.now(),
-          updatedBy: currentUser.email
-        });
-        showBanner(newState ? '🚨 緊急ロックダウンを発動しました' : '✅ ロックダウンを解除しました', false);
-      } catch (err) {
-        console.error('ロックダウン切替エラー:', err);
-        showBanner('ロックダウン切替失敗: ' + (err.code || err.message || '不明なエラー'), true);
-      }
+      if (!canLockdown()) return;
+      const newState = !(siteStatusCache?.lockdown === true);
+      await set(ref(db, 'siteStatus'), {
+        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
+        lockdown: newState, alarm: siteStatusCache.alarm === true, alarmReason: siteStatusCache.alarmReason || '',
+        alarmBy: siteStatusCache.alarmBy || '', alarmAt: siteStatusCache.alarmAt || 0,
+        updatedAt: Date.now(), updatedBy: currentUser.email
+      });
+      showBanner(newState ? '🚨 緊急ロックダウンを発動しました' : '✅ ロックダウンを解除しました', false);
     };
 
     function initBoardListener() {
       if (boardUnsubscribe) boardUnsubscribe();
-      const boardRef = ref(db, 'board');
-      boardUnsubscribe = onValue(boardRef, (snap) => {
+      boardUnsubscribe = onValue(ref(db, 'board'), (snap) => {
         boardCache = snap.exists() ? snap.val() : {};
-        if (!boardView.classList.contains('hidden')) {
-          renderBoardList();
-        }
-      }, (err) => {
-        console.error('掲示板監視エラー:', err);
+        if (!boardView.classList.contains('hidden')) renderBoardList();
       });
     }
-
     function renderBoardList() {
       const container = document.getElementById('boardListContainer');
-      if (!container) return;
       container.innerHTML = '';
-      const entries = Object.entries(boardCache || {});
-      if (entries.length === 0) {
-        container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">まだ投稿がありません。</p>';
-        return;
-      }
-      entries.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      const filtered = boardFuzzyQuery
-        ? entries.filter(([, item]) => item && fuzzyMatch(boardFuzzyQuery, item.title, item.content, item.authorEmail))
-        : entries;
-      if (filtered.length === 0) {
-        container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">該当する掲示板投稿がありません。</p>';
-        return;
-      }
+      const entries = Object.entries(boardCache || {}).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      const filtered = boardFuzzyQuery ? entries.filter(([, item]) => item && fuzzyMatch(boardFuzzyQuery, item.title, item.content, item.authorEmail)) : entries;
+      if (filtered.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">該当する投稿がありません。</p>'; return; }
       filtered.forEach(([key, item]) => {
-        if (!item) return;
-        const date = item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : '不明';
         const card = document.createElement('div');
         card.className = 'board-card';
-        const canEdit = canManageBoard();
         card.innerHTML = `
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="board-title break-words">${escapeHtml(item.title || '（無題）')}</div>
-              <div class="board-meta">${date} ／ ${escapeHtml(item.authorEmail || '不明')}</div>
+              <div class="board-meta">${item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : '不明'} ／ ${escapeHtml(item.authorEmail || '不明')}</div>
             </div>
-            ${canEdit ? `<button class="board-delete-btn shrink-0" data-key="${key}">削除</button>` : ''}
+            ${canManageBoard() ? `<button class="board-delete-btn shrink-0" data-key="${key}">削除</button>` : ''}
           </div>
           ${item.content ? `<div class="board-body">${formatContent(item.content)}</div>` : ''}
           ${item.file ? `<div class="board-img mt-auto">${buildFileHtml(item.file)}</div>` : ''}
         `;
-        const delBtn = card.querySelector('.board-delete-btn');
-        if (delBtn) {
-          delBtn.addEventListener('click', async () => {
-            if (!canManageBoard()) { showBanner('掲示板管理権限がありません。', true); return; }
-            try {
-              await remove(ref(db, `board/${key}`));
-              showBanner('掲示板投稿を削除しました', false);
-            } catch (err) {
-              console.error('掲示板削除エラー:', err);
-              showBanner('削除失敗: ' + (err.code || err.message || '不明なエラー'), true);
-            }
-          });
-        }
+        card.querySelector('.board-delete-btn')?.addEventListener('click', async () => {
+          await remove(ref(db, `board/${key}`));
+          showBanner('掲示板投稿を削除しました', false);
+        });
         container.appendChild(card);
       });
     }
-
     window.showBoardView = function() {
-      threadListView.classList.add('hidden');
-      threadDetailView.classList.add('hidden');
-      boardView.classList.remove('hidden');
-      backToListBtn.classList.remove('hidden');
-      currentThreadKey = null;
+      threadListView.classList.add('hidden'); threadDetailView.classList.add('hidden'); boardView.classList.remove('hidden');
+      backToListBtn.classList.remove('hidden'); currentThreadKey = null;
       if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
-      postsContainer.innerHTML = '';
-      updateBoardEditability();
-      initBoardListener();
-      renderBoardList();
+      updateBoardEditability(); initBoardListener(); renderBoardList();
     };
-
     document.getElementById('boardForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser) { showBanner('ログインが必要です。', true); return; }
-      if (!canManageBoard()) { showBanner('掲示板管理権限がありません。', true); return; }
+      if (!currentUser || !canManageBoard()) return;
       const title = document.getElementById('boardTitle').value.trim();
       const content = document.getElementById('boardContent').value.trim();
       const file = document.getElementById('boardFileInput').files[0];
-      const btn = document.getElementById('boardSubmitBtn');
-      if (!title) { showBanner('タイトルを入力してください。', true); return; }
-      btn.disabled = true;
-      btn.textContent = file ? '画像処理中...' : '投稿中...';
-      try {
-        let fileData = null;
-        if (file) fileData = await fileToBase64Image(file);
-        const boardRef = ref(db, 'board');
-        const newRef = push(boardRef);
-        await set(newRef, {
-          title,
-          content: content || '',
-          file: fileData,
-          authorEmail: currentUser.email,
-          authorUid: currentUser.uid,
-          createdAt: Date.now()
-        });
-        document.getElementById('boardForm').reset();
-        document.getElementById('boardPreviewBox').classList.remove('show');
-        showBanner('掲示板に投稿しました', false);
-      } catch (err) {
-        console.error('掲示板投稿エラー:', err);
-        showBanner('投稿失敗: ' + (err.code || err.message || '不明なエラー'), true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '📢 掲示板に投稿する';
-      }
+      if (!title) return;
+      const fileData = file ? await fileToBase64Image(file) : null;
+      await set(push(ref(db, 'board')), { title, content, file: fileData, authorEmail: currentUser.email, authorUid: currentUser.uid, createdAt: Date.now() });
+      document.getElementById('boardForm').reset();
+      document.getElementById('boardPreviewBox').classList.remove('show');
+      showBanner('掲示板に投稿しました', false);
     });
-
-    document.getElementById('boardFileInput').addEventListener('change', () => {
-      updatePreview(document.getElementById('boardFileInput'), 'boardPreviewBox', 'boardPreviewImg', 'boardPreviewInfo');
-    });
+    document.getElementById('boardFileInput').addEventListener('change', () => updatePreview(document.getElementById('boardFileInput'), 'boardPreviewBox', 'boardPreviewImg', 'boardPreviewInfo'));
 
     document.getElementById('switchAccountBtn').addEventListener('click', async () => {
       intentionalSignOut = true;
-      try { await signOut(auth); } catch (e) { console.error(e); }
-      banOverlay.classList.remove('show');
-      document.body.style.background = '';
-      showLoginView();
-      hideBootOverlay();
-      setTimeout(() => {
-        intentionalSignOut = false;
-        initialAuthCheckDone = false;
-      }, 500);
+      await signOut(auth);
+      banOverlay.classList.remove('show'); document.body.style.background = ''; showLoginView(); hideBootOverlay();
+      setTimeout(() => { intentionalSignOut = false; initialAuthCheckDone = false; }, 500);
     });
-
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        console.error("ログインエラー:", err);
-        if (err.code !== 'auth/popup-closed-by-user') {
-          showBanner("ログインに失敗しました: " + (err.message || ''), true);
-        }
+      try { await signInWithPopup(auth, provider); } catch (err) {
+        if (err.code !== 'auth/popup-closed-by-user') showBanner('ログイン失敗: ' + (err.message || ''), true);
       }
     });
-
     async function trySilentSignIn() {
       try {
         const p = new GoogleAuthProvider();
         p.setCustomParameters({ prompt: 'none' });
         await signInWithPopup(auth, p);
       } catch (err) {
-        console.warn('サイレントサインイン失敗:', err.code || err.message);
-        hideBootOverlay();
-        showLoginView();
-      } finally {
-        initialAuthCheckDone = true;
-      }
+        hideBootOverlay(); showLoginView();
+      } finally { initialAuthCheckDone = true; }
     }
-
     window.doLogout = async function() {
       intentionalSignOut = true;
       if (currentUser) saveReadThreads(currentUser.email, readThreadsCache);
-      [
-        postsUnsubscribe, threadsUnsubscribe, badgesUnsubscribe, bansUnsubscribe,
-        deviceBansUnsubscribe, knownUsersUnsubscribe, pendingUnsubscribe, approvedUnsubscribe,
-        selfApprovalUnsubscribe, siteStatusUnsubscribe, badgeFeatureUnsubscribe,
-        boardUnsubscribe, nicknamesUnsubscribe
-      ].forEach(unsub => { if (unsub) unsub(); });
+      [postsUnsubscribe, threadsUnsubscribe, badgesUnsubscribe, bansUnsubscribe, deviceBansUnsubscribe, knownUsersUnsubscribe, pendingUnsubscribe, approvedUnsubscribe, selfApprovalUnsubscribe, siteStatusUnsubscribe, badgeFeatureUnsubscribe, boardUnsubscribe, nicknamesUnsubscribe].forEach(u => u && u());
       stopLockdownEnforcer();
-      try { await signOut(auth); } catch (e) { console.error(e); }
-      banOverlay.classList.remove('show');
-      hideUnpublishedOverlay();
-      hideAlarmToast();
-      document.body.style.background = '';
-      showLoginView();
-      hideBootOverlay();
-      setTimeout(() => {
-        intentionalSignOut = false;
-        initialAuthCheckDone = false;
-      }, 500);
+      await signOut(auth);
+      banOverlay.classList.remove('show'); hideUnpublishedOverlay(); hideAlarmToast(); document.body.style.background = ''; showLoginView(); hideBootOverlay();
+      setTimeout(() => { intentionalSignOut = false; initialAuthCheckDone = false; }, 500);
     };
 
     function roleFromEmail(email) {
@@ -2078,187 +1730,103 @@
 
     function initSiteStatusListener() {
       if (siteStatusUnsubscribe) siteStatusUnsubscribe();
-      const ref0 = ref(db, 'siteStatus');
-      siteStatusUnsubscribe = onValue(ref0, (snap) => {
+      siteStatusUnsubscribe = onValue(ref(db, 'siteStatus'), (snap) => {
         const val = snap.exists() ? snap.val() : { published: true, messageUrl: '', lockdown: false, alarm: false };
         siteStatusCache = {
-          published: val.published !== false,
-          messageUrl: val.messageUrl || '',
-          lockdown: val.lockdown === true,
-          alarm: val.alarm === true,
-          alarmReason: val.alarmReason || '',
-          alarmBy: val.alarmBy || '',
-          alarmAt: val.alarmAt || 0
+          published: val.published !== false, messageUrl: val.messageUrl || '',
+          lockdown: val.lockdown === true, alarm: val.alarm === true,
+          alarmReason: val.alarmReason || '', alarmBy: val.alarmBy || '', alarmAt: val.alarmAt || 0
         };
-        updateLockdownBtnUI();
-        updateAlarmBtnUI();
-        updatePublishModalUI();
+        updateLockdownBtnUI(); updateAlarmBtnUI(); updatePublishModalUI();
         if (checkAndApplyLockdown()) return;
         checkAndApplyAlarm();
-        if (isCurrentUserProtected()) {
-          hideUnpublishedOverlay();
-          return;
-        }
-        if (siteStatusCache.published === false) showUnpublishedOverlay();
-        else hideUnpublishedOverlay();
-      }, (err) => {
-        console.error('サイト公開状態監視エラー:', err);
+        if (isCurrentUserProtected()) { hideUnpublishedOverlay(); return; }
+        if (siteStatusCache.published === false) showUnpublishedOverlay(); else hideUnpublishedOverlay();
       });
     }
-
     function initCustomBadgesListener() {
       if (badgesUnsubscribe) badgesUnsubscribe();
-      const badgesRef = ref(db, 'customBadges');
-      badgesUnsubscribe = onValue(badgesRef, (snap) => {
+      badgesUnsubscribe = onValue(ref(db, 'customBadges'), (snap) => {
         customBadgesCache = snap.exists() ? snap.val() : {};
         if (currentThreadKey) renderPostsFromCache();
-        updateMyBadgeToggleVisibility();
-        updateAdminControlsVisibility();
-      }, (err) => {
-        console.error('カスタムバッジ監視エラー:', err);
+        updateMyBadgeToggleVisibility(); updateAdminControlsVisibility();
       });
     }
-
     function initBansListener() {
       if (bansUnsubscribe) bansUnsubscribe();
-      const bansRef = ref(db, 'bans');
-      bansUnsubscribe = onValue(bansRef, (snap) => {
+      bansUnsubscribe = onValue(ref(db, 'bans'), (snap) => {
         bansCache = snap.exists() ? snap.val() : {};
         checkSelfBan();
         if (currentThreadKey) renderPostsFromCache();
-      }, (err) => {
-        console.error('BANリスト監視エラー:', err);
       });
     }
-
     function initDeviceBansListener() {
       if (deviceBansUnsubscribe) deviceBansUnsubscribe();
-      const ref0 = ref(db, 'deviceBans');
-      deviceBansUnsubscribe = onValue(ref0, (snap) => {
+      deviceBansUnsubscribe = onValue(ref(db, 'deviceBans'), (snap) => {
         deviceBansCache = snap.exists() ? snap.val() : {};
         checkSelfBan();
-      }, (err) => {
-        console.error('デバイスBANリスト監視エラー:', err);
       });
     }
-
     function initKnownUsersListener() {
       if (knownUsersUnsubscribe) knownUsersUnsubscribe();
-      const ref0 = ref(db, 'knownUsers');
-      knownUsersUnsubscribe = onValue(ref0, (snap) => {
+      knownUsersUnsubscribe = onValue(ref(db, 'knownUsers'), (snap) => {
         knownUsersCache = snap.exists() ? snap.val() : {};
-        const um = document.getElementById('userModal');
-        if (um && !um.classList.contains('hidden')) renderUserList();
-      }, (err) => {
-        console.error('既知ユーザー監視エラー:', err);
+        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
       });
     }
-
     function initPendingListener() {
       if (pendingUnsubscribe) pendingUnsubscribe();
-      const ref0 = ref(db, 'pendingUsers');
-      pendingUnsubscribe = onValue(ref0, (snap) => {
+      pendingUnsubscribe = onValue(ref(db, 'pendingUsers'), (snap) => {
         pendingCache = snap.exists() ? snap.val() : {};
         updatePendingBadge();
-        const pm = document.getElementById('pendingModal');
-        if (pm && !pm.classList.contains('hidden')) renderPendingList();
-      }, (err) => {
-        console.error('承認待ちリスト監視エラー:', err);
+        if (!document.getElementById('pendingModal').classList.contains('hidden')) renderPendingList();
       });
     }
-
     function initApprovedListener() {
       if (approvedUnsubscribe) approvedUnsubscribe();
-      const ref0 = ref(db, 'approvedUsers');
-      approvedUnsubscribe = onValue(ref0, (snap) => {
+      approvedUnsubscribe = onValue(ref(db, 'approvedUsers'), (snap) => {
         approvedCache = snap.exists() ? snap.val() : {};
-        const um = document.getElementById('userModal');
-        if (um && !um.classList.contains('hidden')) renderUserList();
-      }, (err) => {
-        console.error('承認済みリスト監視エラー:', err);
+        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
       });
     }
-
     function updatePendingBadge() {
       const cnt = Object.keys(pendingCache || {}).length;
-      const badgeEl = document.getElementById('pendingBadgeCount');
-      const btnEl = document.getElementById('pendingBtn');
-      if (badgeEl) badgeEl.textContent = cnt;
-      if (btnEl) btnEl.classList.toggle('has-pending', cnt > 0);
+      document.getElementById('pendingBadgeCount').textContent = cnt;
+      document.getElementById('pendingBtn').classList.toggle('has-pending', cnt > 0);
     }
 
     async function registerMyFingerprint() {
       if (!currentUser || !myFingerprint) return;
       const now = Date.now();
-      try {
-        await update(ref(db, `userDevices/${currentUser.uid}`), { [myFingerprint]: now });
-      } catch (e) {
-        console.warn('フィンガープリント登録スキップ:', e.message);
-      }
+      try { await update(ref(db, `userDevices/${currentUser.uid}`), { [myFingerprint]: now }); } catch (e) {}
       try {
         const userRef = ref(db, `knownUsers/${currentUser.uid}`);
-        const existingSnap = await get(userRef);
-        const existing = existingSnap.exists() ? existingSnap.val() : null;
-        const data = {
-          email: currentUser.email || '',
-          displayName: currentUser.displayName || '',
-          lastSeen: now,
-          firstSeen: existing && existing.firstSeen ? existing.firstSeen : now,
-          lastFingerprint: myFingerprint
-        };
+        const existing = (await get(userRef)).val() || {};
+        const data = { email: currentUser.email || '', displayName: currentUser.displayName || '', lastSeen: now, firstSeen: existing.firstSeen || now, lastFingerprint: myFingerprint };
         if (userRole) data.role = userRole;
         await update(userRef, data);
-      } catch (e) {
-        console.warn('knownUsers 登録スキップ:', e.message);
-      }
+      } catch (e) {}
     }
 
     async function requestApproval() {
       if (!currentUser) return;
       try {
-        const approvedSnap = await get(ref(db, `approvedUsers/${currentUser.uid}`));
-        if (approvedSnap.exists()) return;
-        const pendingSnap = await get(ref(db, `pendingUsers/${currentUser.uid}`));
-        const alreadyPending = pendingSnap.exists();
-        await set(ref(db, `pendingUsers/${currentUser.uid}`), {
-          email: currentUser.email || '',
-          displayName: currentUser.displayName || '',
-          requestedAt: Date.now(),
-          fingerprint: myFingerprint || ''
-        });
-        if (!alreadyPending) {
-          await sendDiscordApprovalNotification(
-            currentUser.email || '',
-            currentUser.displayName || '',
-            currentUser.uid,
-            myFingerprint || ''
-          );
-        }
-      } catch (e) {
-        console.warn('承認申請スキップ:', e.message);
-      }
+        if ((await get(ref(db, `approvedUsers/${currentUser.uid}`))).exists()) return;
+        const alreadyPending = (await get(ref(db, `pendingUsers/${currentUser.uid}`))).exists();
+        await set(ref(db, `pendingUsers/${currentUser.uid}`), { email: currentUser.email || '', displayName: currentUser.displayName || '', requestedAt: Date.now(), fingerprint: myFingerprint || '' });
+        if (!alreadyPending) await sendDiscordApprovalNotification(currentUser.email || '', currentUser.displayName || '', currentUser.uid, myFingerprint || '');
+      } catch (e) {}
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (intentionalSignOut) {
-        currentUser = null;
-        userRole = null;
-        return;
-      }
+      if (intentionalSignOut) { currentUser = null; userRole = null; return; }
       currentUser = user;
-
       if (!user) {
         userRole = null;
         if (siteStatusUnsubscribe) { siteStatusUnsubscribe(); siteStatusUnsubscribe = null; }
-        if (!initialAuthCheckDone) {
-          trySilentSignIn();
-          return;
-        }
+        if (!initialAuthCheckDone) { trySilentSignIn(); return; }
         if (checkAndApplyLockdown()) return;
-        hideBootOverlay();
-        showLoginView();
-        hideUnpublishedOverlay();
-        checkAndApplyAlarm();
+        hideBootOverlay(); showLoginView(); hideUnpublishedOverlay(); checkAndApplyAlarm();
         return;
       }
 
@@ -2267,271 +1835,124 @@
       myEmailVisible = loadEmailVisibility(user.email);
       myFingerprint = generateFingerprint();
       readThreadsCache = loadReadThreads(user.email);
+      aiUnreadPostsCache = loadAiUnreadPosts(user.email);
 
       initSiteStatusListener();
       initBadgeFeatureListener();
 
+      try { bansCache = (await get(ref(db, 'bans'))).val() || {}; } catch (e) { bansCache = {}; }
+      try { deviceBansCache = (await get(ref(db, 'deviceBans'))).val() || {}; } catch (e) { deviceBansCache = {}; }
       try {
-        const bansSnap = await get(ref(db, 'bans'));
-        bansCache = bansSnap.exists() ? bansSnap.val() : {};
-      } catch (e) {
-        bansCache = {};
-      }
-      try {
-        const devSnap = await get(ref(db, 'deviceBans'));
-        deviceBansCache = devSnap.exists() ? devSnap.val() : {};
-      } catch (e) {
-        deviceBansCache = {};
-      }
-      try {
-        const initSiteSnap = await get(ref(db, 'siteStatus'));
-        const initVal = initSiteSnap.exists() ? initSiteSnap.val() : { published: true, messageUrl: '', lockdown: false, alarm: false };
-        siteStatusCache = {
-          published: initVal.published !== false,
-          messageUrl: initVal.messageUrl || '',
-          lockdown: initVal.lockdown === true,
-          alarm: initVal.alarm === true,
-          alarmReason: initVal.alarmReason || '',
-          alarmBy: initVal.alarmBy || '',
-          alarmAt: initVal.alarmAt || 0
-        };
+        const v = (await get(ref(db, 'siteStatus'))).val() || {};
+        siteStatusCache = { published: v.published !== false, messageUrl: v.messageUrl || '', lockdown: v.lockdown === true, alarm: v.alarm === true, alarmReason: v.alarmReason || '', alarmBy: v.alarmBy || '', alarmAt: v.alarmAt || 0 };
       } catch (e) {}
 
       if (checkAndApplyLockdown()) return;
 
       if (isCurrentUserProtected()) {
-        initBansListener();
-        initDeviceBansListener();
-        initApprovedListener();
-        hideUnpublishedOverlay();
-        checkAndApplyAlarm();
+        initBansListener(); initDeviceBansListener(); initApprovedListener(); hideUnpublishedOverlay(); checkAndApplyAlarm();
       } else {
         if (checkSelfBan()) return;
-        const deviceBanned = await checkAndApplyDeviceBan(user, myFingerprint);
-        if (deviceBanned) {
-          executeBan();
-          return;
-        }
-        initBansListener();
-        initDeviceBansListener();
-        initApprovedListener();
-        checkAndApplyAlarm();
+        if (await checkAndApplyDeviceBan(user, myFingerprint)) { executeBan(); return; }
+        initBansListener(); initDeviceBansListener(); initApprovedListener(); checkAndApplyAlarm();
       }
 
-      try {
-        const approvedSnap = await get(ref(db, 'approvedUsers'));
-        approvedCache = approvedSnap.exists() ? approvedSnap.val() : {};
-      } catch (e) {}
+      try { approvedCache = (await get(ref(db, 'approvedUsers'))).val() || {}; } catch (e) {}
+      if (!checkSelfApproval()) { await requestApproval(); executePending(); return; }
 
-      if (!checkSelfApproval()) {
-        await requestApproval();
-        executePending();
-        return;
-      }
+      updateMyBadgeToggleVisibility(); updateEmailToggleVisibility(); renderRoleBadge(userRole);
 
-      updateMyBadgeToggleVisibility();
-      updateEmailToggleVisibility();
-      renderRoleBadge(userRole);
+      userEmailSpan.classList.add('hidden'); userEmailSpan.textContent = '';
+      if (userRole === 'admin') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（管理者）'; userEmailSpan.className = 'text-xs text-red-700 font-bold'; }
+      else if (userRole === 'owner') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（࿉）'; userEmailSpan.className = 'text-xs text-blue-700 font-bold'; }
+      else if (userRole === 'vip') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（VIP）'; userEmailSpan.className = 'text-xs text-purple-700 font-bold'; }
 
-      userEmailSpan.classList.add('hidden');
-      userEmailSpan.textContent = '';
-      if (userRole === 'admin') {
-        userEmailSpan.classList.remove('hidden');
-        userEmailSpan.textContent = user.email + '（管理者）';
-        userEmailSpan.className = 'text-xs text-red-700 font-bold';
-      } else if (userRole === 'owner') {
-        userEmailSpan.classList.remove('hidden');
-        userEmailSpan.textContent = user.email + '（࿉）';
-        userEmailSpan.className = 'text-xs text-blue-700 font-bold';
-      } else if (userRole === 'vip') {
-        userEmailSpan.classList.remove('hidden');
-        userEmailSpan.textContent = user.email + '（VIP）';
-        userEmailSpan.className = 'text-xs text-purple-700 font-bold';
-      }
-
-      updateAdminControlsVisibility();
-      updateBoardEditability();
+      updateAdminControlsVisibility(); updateBoardEditability();
 
       if (selfApprovalUnsubscribe) selfApprovalUnsubscribe();
       selfApprovalUnsubscribe = onValue(ref(db, `approvedUsers/${user.uid}`), (snap) => {
         if (!snap.exists() && userRole !== 'admin' && userRole !== 'owner' && userRole !== 'vip') {
-          approvedCache = {};
-          requestApproval();
-          executePending();
+          approvedCache = {}; requestApproval(); executePending();
         }
       });
 
-      hideBootOverlay();
-      showMainView();
-      setConnection(navigator.onLine);
-
-      showThreadList();
-      initThreadsListener();
-      initCustomBadgesListener();
-      initKnownUsersListener();
-      initPendingListener();
-      initNicknamesListener();
-      registerMyFingerprint();
-      initBoardListener();
+      hideBootOverlay(); showMainView(); setConnection(navigator.onLine);
+      showThreadList(); initThreadsListener(); initCustomBadgesListener(); initKnownUsersListener();
+      initPendingListener(); initNicknamesListener(); registerMyFingerprint(); initBoardListener();
     });
 
     badgeToggle.addEventListener('change', async () => {
       if (!currentUser) return;
       const visible = badgeToggle.checked;
-      saveBadgeVisibility(currentUser.email, visible);
-      myBadgePublic = visible;
-      showBanner('バッジ表示を更新中...', false);
-      try {
-        const snap = await get(ref(db, 'threads'));
-        if (snap.exists()) {
-          const updates = {};
-          snap.forEach((threadSnap) => {
-            const tid = threadSnap.key;
-            const posts = threadSnap.child('posts');
-            if (posts.exists()) {
-              posts.forEach((postSnap) => {
-                const post = postSnap.val();
-                if (post && post.authorUid === currentUser.uid) {
-                  updates[`threads/${tid}/posts/${postSnap.key}/badgeVisible`] = visible;
-                }
-              });
-            }
-          });
-          if (Object.keys(updates).length > 0) await update(ref(db), updates);
-        }
-        showBanner(visible ? 'バッジを他の人に表示します' : 'バッジを他の人に非表示にしました', false);
-      } catch (err) {
-        console.error('バッジ更新エラー:', err);
-        showBanner('バッジ設定の保存に失敗', true);
-        badgeToggle.checked = !visible;
-        myBadgePublic = !visible;
-      }
+      saveBadgeVisibility(currentUser.email, visible); myBadgePublic = visible;
+      showBanner(visible ? 'バッジを他の人に表示します' : 'バッジを他の人に非表示にしました', false);
     });
-
     emailToggle.addEventListener('change', () => {
       if (!currentUser) return;
       const visible = emailToggle.checked;
-      saveEmailVisibility(currentUser.email, visible);
-      myEmailVisible = visible;
+      saveEmailVisibility(currentUser.email, visible); myEmailVisible = visible;
       if (currentThreadKey) renderPostsFromCache();
       refreshThreadAuthorDisplay();
-      showBanner(visible ? 'メールアドレスを表示します' : 'メールアドレスを非表示にしました', false);
     });
 
     let currentThreadAuthorEmail = '';
     function refreshThreadAuthorDisplay() {
       const authorEl = document.getElementById('currentThreadAuthor');
       if (!authorEl) return;
-      if (canViewEmail() && currentThreadAuthorEmail) {
-        authorEl.textContent = '作成者: ' + currentThreadAuthorEmail;
-        authorEl.className = 'text-xs text-red-700 font-bold mt-1';
-      } else {
-        authorEl.textContent = '';
-      }
+      if (canViewEmail() && currentThreadAuthorEmail) { authorEl.textContent = '作成者: ' + currentThreadAuthorEmail; authorEl.className = 'text-xs text-red-700 font-bold mt-1'; }
+      else authorEl.textContent = '';
     }
 
-    document.getElementById('threadFileInput').addEventListener('change', () => {
-      updatePreview(document.getElementById('threadFileInput'), 'threadPreviewBox', 'threadPreviewImg', 'threadPreviewInfo');
-    });
-    document.getElementById('fileInput').addEventListener('change', () => {
-      updatePreview(document.getElementById('fileInput'), 'postPreviewBox', 'postPreviewImg', 'postPreviewInfo');
-    });
-
-    document.getElementById('unreadOnlyCheck').addEventListener('change', (e) => {
-      unreadOnlyFilter = e.target.checked;
-      renderThreadsList();
-    });
-    document.getElementById('threadFuzzySearchInput').addEventListener('input', (e) => {
-      threadFuzzyQuery = e.target.value || '';
-      renderThreadsList();
-    });
-    document.getElementById('postFuzzySearchInput').addEventListener('input', (e) => {
-      postFuzzyQuery = e.target.value || '';
-      renderPostsFromCache();
-    });
-    document.getElementById('boardFuzzySearchInput').addEventListener('input', (e) => {
-      boardFuzzyQuery = e.target.value || '';
-      renderBoardList();
-    });
+    document.getElementById('threadFileInput').addEventListener('change', () => updatePreview(document.getElementById('threadFileInput'), 'threadPreviewBox', 'threadPreviewImg', 'threadPreviewInfo'));
+    document.getElementById('fileInput').addEventListener('change', () => updatePreview(document.getElementById('fileInput'), 'postPreviewBox', 'postPreviewImg', 'postPreviewInfo'));
+    document.getElementById('unreadOnlyCheck').addEventListener('change', (e) => { unreadOnlyFilter = e.target.checked; renderThreadsList(); });
+    document.getElementById('threadFuzzySearchInput').addEventListener('input', (e) => { threadFuzzyQuery = e.target.value || ''; renderThreadsList(); });
+    document.getElementById('postFuzzySearchInput').addEventListener('input', (e) => { postFuzzyQuery = e.target.value || ''; renderPostsFromCache(); });
+    document.getElementById('boardFuzzySearchInput').addEventListener('input', (e) => { boardFuzzyQuery = e.target.value || ''; renderBoardList(); });
 
     window.showThreadList = function() {
-      threadListView.classList.remove('hidden');
-      threadDetailView.classList.add('hidden');
-      boardView.classList.add('hidden');
-      backToListBtn.classList.add('hidden');
-      currentThreadKey = null;
-      currentThreadOwnerUid = null;
-      currentThreadAuthorEmail = '';
-      activeReplyParentId = null;
+      threadListView.classList.remove('hidden'); threadDetailView.classList.add('hidden'); boardView.classList.add('hidden');
+      backToListBtn.classList.add('hidden'); currentThreadKey = null; currentThreadOwnerUid = null; currentThreadAuthorEmail = ''; activeReplyParentId = null;
       if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
-      postsContainer.innerHTML = '<p class="text-gray-500 text-sm">読み込み中...</p>';
       if (allThreadsCache.length > 0) renderThreadsList();
     };
 
     function openThread(threadKey, title, createdAt, authorEmail, authorUid) {
-      currentThreadKey = threadKey;
-      currentThreadOwnerUid = authorUid || null;
-      currentThreadAuthorEmail = authorEmail || '';
-      activeReplyParentId = null;
+      currentThreadKey = threadKey; currentThreadOwnerUid = authorUid || null; currentThreadAuthorEmail = authorEmail || ''; activeReplyParentId = null;
       postFuzzyQuery = '';
       const postSearchEl = document.getElementById('postFuzzySearchInput');
       if (postSearchEl) postSearchEl.value = '';
       document.getElementById('currentThreadTitle').innerText = title;
       document.getElementById('currentThreadDate').innerText = '作成日時: ' + createdAt;
       refreshThreadAuthorDisplay();
-      const delBtn = document.getElementById('deleteThreadBtn');
-      delBtn.classList.toggle('hidden', !(canDelete() || canDo('canDeleteThread')));
-      threadListView.classList.add('hidden');
-      threadDetailView.classList.remove('hidden');
-      boardView.classList.add('hidden');
-      backToListBtn.classList.remove('hidden');
+      document.getElementById('deleteThreadBtn').classList.toggle('hidden', !(canDelete() || canDo('canDeleteThread')));
+      threadListView.classList.add('hidden'); threadDetailView.classList.remove('hidden'); boardView.classList.add('hidden'); backToListBtn.classList.remove('hidden');
       markThreadAsRead(threadKey);
       loadPosts(threadKey);
     }
 
     document.getElementById('createThreadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!currentUser) { showBanner('ログインが必要です。', true); return; }
-      if (checkSelfBan()) return;
+      if (!currentUser || checkSelfBan()) return;
       const title = document.getElementById('threadTitle').value.trim();
       const content = document.getElementById('firstPostContent').value.trim();
       const file = document.getElementById('threadFileInput').files[0];
+      if (!title) return;
       const btn = document.getElementById('createThreadBtn');
-      if (!title) { showBanner('スレッドタイトルを入力してください。', true); return; }
       btn.disabled = true;
-      btn.innerText = file ? '画像処理中...' : '作成中...';
       try {
-        let fileData = null;
-        if (file) fileData = await fileToBase64Image(file);
+        const fileData = file ? await fileToBase64Image(file) : null;
         document.getElementById('createThreadForm').reset();
         document.getElementById('threadPreviewBox').classList.remove('show');
         const newThreadRef = push(ref(db, 'threads'));
         const threadKey = newThreadRef.key;
-        const writes = [
-          set(newThreadRef, {
-            title,
-            createdAt: Date.now(),
-            postCount: content || fileData ? 1 : 0,
-            authorEmail: currentUser.email,
-            authorUid: currentUser.uid,
-            authorRole: userRole || null
-          })
-        ];
+        const now = Date.now();
+        const writes = [set(newThreadRef, { title, createdAt: now, lastActivityAt: now, postCount: content || fileData ? 1 : 0, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null })];
         let firstPostKey = null;
         if (content || fileData) {
           const postRef = push(ref(db, `threads/${threadKey}/posts`));
           firstPostKey = postRef.key;
-          writes.push(set(postRef, {
-            author: '名無しさん',
-            content: content || '',
-            createdAt: Date.now(),
-            authorEmail: currentUser.email,
-            authorUid: currentUser.uid,
-            authorRole: userRole || null,
-            badgeVisible: myBadgePublic,
-            parentId: null,
-            file: fileData
-          }));
+          writes.push(set(postRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData }));
         }
         await Promise.all(writes);
         if (firstPostKey && content && /[@＠]どんぐり/.test(content)) {
@@ -2539,22 +1960,17 @@
         }
         showBanner('スレッドを保存しました', false);
       } catch (err) {
-        console.error("スレッド作成エラー:", err);
-        showBanner('保存失敗: ' + (err.code || err.message || 'ネットワークエラー'), true);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = 'スレッドを立てる';
-      }
+        showBanner('保存失敗: ' + (err.message || 'エラー'), true);
+      } finally { btn.disabled = false; }
     });
 
     function initThreadsListener() {
       if (threadsUnsubscribe) threadsUnsubscribe();
-      const q = query(ref(db, 'threads'), orderByChild('createdAt'));
-      threadsUnsubscribe = onValue(q, (snapshot) => {
+      threadsUnsubscribe = onValue(query(ref(db, 'threads'), orderByChild('createdAt')), (snapshot) => {
         setConnection(true);
         if (!snapshot.exists()) {
           allThreadsCache = [];
-          threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。新しく作成してください。</p>';
+          threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。</p>';
           updateUnreadCountLabel();
           return;
         }
@@ -2562,52 +1978,34 @@
         snapshot.forEach((child) => {
           const val = child.val() || {};
           const posts = val.posts || {};
-          let lastActivityAt = val.createdAt || 0;
-          Object.values(posts).forEach(p => {
-            if (p && p.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt;
-          });
+          let lastActivityAt = val.lastActivityAt || val.createdAt || 0;
+          Object.values(posts).forEach(p => { if (p && p.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt; });
           threads.push({ key: child.key, ...val, posts, lastActivityAt });
         });
         threads.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         allThreadsCache = threads;
         renderThreadsList();
-      }, (error) => {
-        console.error("スレッド一覧の取得エラー:", error);
-        setConnection(false);
-        threadsContainer.innerHTML = '<p class="text-red-500 text-sm">スレッド一覧の読み込みに失敗しました。</p>';
-      });
+      }, () => { setConnection(false); });
     }
 
     function renderThreadsList() {
       threadsContainer.innerHTML = '';
-      if (!allThreadsCache || allThreadsCache.length === 0) {
-        threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。新しく作成してください。</p>';
-        updateUnreadCountLabel();
-        return;
-      }
+      if (!allThreadsCache.length) { threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。</p>'; updateUnreadCountLabel(); return; }
       let list = allThreadsCache;
       if (unreadOnlyFilter) list = list.filter(t => isThreadUnread(t));
-      if (threadFuzzyQuery) {
-        list = list.filter(t => {
-          const postTexts = Object.values(t.posts || {}).map(p => (p && p.content) || '').join(' ');
-          return fuzzyMatch(threadFuzzyQuery, t.title, postTexts);
-        });
-      }
-      if (list.length === 0) {
-        threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するスレッドはありません。</p>';
-        updateUnreadCountLabel();
-        return;
-      }
+      if (threadFuzzyQuery) list = list.filter(t => fuzzyMatch(threadFuzzyQuery, t.title, Object.values(t.posts || {}).map(p => p?.content || '').join(' ')));
+      if (!list.length) { threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するスレッドはありません。</p>'; updateUnreadCountLabel(); return; }
       list.forEach((thread) => {
         const date = thread.createdAt ? new Date(thread.createdAt).toLocaleString('ja-JP') : '日時不明';
         const unread = isThreadUnread(thread);
         const unreadPosts = getUnreadPostCount(thread);
+        const aiUnread = getThreadAiUnreadCount(thread);
         const item = document.createElement('div');
-        item.className = 'bg-white p-3 border border-gray-300 rounded hover:bg-amber-50 cursor-pointer transition flex justify-between items-center shadow-sm' +
-          (unread ? ' thread-item-unread' : '');
+        item.className = 'bg-white p-3 border border-gray-300 rounded hover:bg-amber-50 cursor-pointer transition flex justify-between items-center shadow-sm' + (unread ? ' thread-item-unread' : '');
         item.onclick = () => openThread(thread.key, thread.title, date, thread.authorEmail, thread.authorUid);
         item.innerHTML = `
           <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+            ${aiUnread > 0 ? `<span class="ai-new-badge">🌰 AI新規 ${aiUnread}</span>` : ''}
             ${unread ? `<span class="thread-new-badge">🆕 新着</span>` : ''}
             <span class="font-bold text-blue-900 break-words">${escapeHtml(thread.title)}</span>
             <span class="text-xs text-gray-400 ml-2 whitespace-nowrap">(${date})</span>
@@ -2622,15 +2020,9 @@
     function loadPosts(threadKey) {
       if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
       postsContainer.innerHTML = '<p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>';
-      const q = query(ref(db, `threads/${threadKey}/posts`), orderByChild('createdAt'));
-      postsUnsubscribe = onValue(q, (snapshot) => {
+      postsUnsubscribe = onValue(query(ref(db, `threads/${threadKey}/posts`), orderByChild('createdAt')), (snapshot) => {
         setConnection(true);
-        if (!snapshot.exists()) {
-          allPostsCache = [];
-          postNumberMap = new Map();
-          postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>';
-          return;
-        }
+        if (!snapshot.exists()) { allPostsCache = []; postNumberMap = new Map(); postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>'; return; }
         const posts = [];
         snapshot.forEach((child) => posts.push({ key: child.key, ...child.val() }));
         posts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
@@ -2638,26 +2030,14 @@
         postNumberMap = new Map();
         posts.forEach((p, i) => postNumberMap.set(p.key, i + 1));
         renderPostsFromCache();
-      }, (error) => {
-        console.error("レス読み込みエラー:", error);
-        setConnection(false);
-        postsContainer.innerHTML = '<p class="text-red-500 text-sm">レス一覧の読み込みに失敗しました。</p>';
-      });
+      }, () => { setConnection(false); });
     }
 
     function renderPostsFromCache() {
       postsContainer.innerHTML = '';
-      if (allPostsCache.length === 0) {
-        postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>';
-        return;
-      }
-      const posts = allPostsCache;
+      if (!allPostsCache.length) { postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>'; return; }
       if (postFuzzyQuery) {
-        const matched = posts.filter(p => fuzzyMatch(postFuzzyQuery, p.content, p.author, p.authorEmail));
-        if (matched.length === 0) {
-          postsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するレスはありません。</p>';
-          return;
-        }
+        const matched = allPostsCache.filter(p => fuzzyMatch(postFuzzyQuery, p.content, p.author, p.authorEmail));
         const frag = document.createDocumentFragment();
         matched.forEach((p) => frag.appendChild(renderPostTree(p, new Map())));
         postsContainer.appendChild(frag);
@@ -2665,8 +2045,8 @@
       }
       const childrenMap = new Map();
       const rootPosts = [];
-      const keySet = new Set(posts.map(p => p.key));
-      posts.forEach((p) => {
+      const keySet = new Set(allPostsCache.map(p => p.key));
+      allPostsCache.forEach((p) => {
         let pid = p.parentId || null;
         if (pid && !keySet.has(pid)) pid = null;
         if (pid === null) rootPosts.push(p);
@@ -2685,34 +2065,21 @@
     function isPostBanned(post) {
       if (!post) return false;
       if (post.authorUid && bansCache[post.authorUid]) return true;
-      if (post.authorEmail) {
-        const ek = emailToKey(post.authorEmail);
-        if (ek && bansCache[ek]) return true;
-      }
-      return false;
+      const ek = post.authorEmail ? emailToKey(post.authorEmail) : '';
+      return Boolean(ek && bansCache[ek]);
     }
-
     function buildPostRoleBadge(post) {
       if (!post || post.badgeVisible === false) return '';
-      const role = post.authorRole;
-      if (role === 'admin') return `<span class="role-post-badge admin">管理者</span>`;
-      if (role === 'owner') return `<span class="role-post-badge owner">࿉</span>`;
-      if (role === 'vip')   return `<span class="role-post-badge vip">VIP</span>`;
-      if (role === 'ai')    return `<span class="role-post-badge ai">AI</span>`;
+      if (post.authorRole === 'admin') return `<span class="role-post-badge admin">管理者</span>`;
+      if (post.authorRole === 'owner') return `<span class="role-post-badge owner">࿉</span>`;
+      if (post.authorRole === 'vip')   return `<span class="role-post-badge vip">VIP</span>`;
+      if (post.authorRole === 'ai')    return `<span class="role-post-badge ai">AI</span>`;
       return '';
     }
-
     function buildPostCustomBadge(post) {
       if (!post || post.badgeVisible === false || !post.authorUid) return '';
-      const badges = customBadgesCache[post.authorUid];
-      if (!badges) return '';
-      let html = '';
-      Object.values(badges).forEach((b) => {
-        if (b && b.label && b.color) {
-          html += `<span class="custom-badge" style="background:${escapeHtml(b.color)};">${escapeHtml(b.label)}</span>`;
-        }
-      });
-      return html;
+      const badges = customBadgesCache[post.authorUid] || {};
+      return Object.values(badges).map(b => (b?.label && b?.color) ? `<span class="custom-badge" style="background:${escapeHtml(b.color)};">${escapeHtml(b.label)}</span>` : '').join('');
     }
 
     function renderPostTree(post, childrenMap) {
@@ -2726,37 +2093,28 @@
       const isBanned = isPostBanned(post);
       const isProtected = post.authorUid && isProtectedUid(post.authorUid);
 
-      let newPostBadge = '';
-      if (post.createdAt && currentThreadKey) {
-        const lastRead = readThreadsCache[currentThreadKey];
-        const isOwnPost = currentUser && post.authorUid === currentUser.uid;
-        if (lastRead && post.createdAt > lastRead && !isOwnPost) newPostBadge = `<span class="post-new-badge">🆕 新着</span>`;
-      }
+      const isAiMarkedUnread = Boolean(post.authorRole === 'ai' && currentThreadKey && aiUnreadPostsCache[currentThreadKey]?.[post.key]);
+      const lastRead = currentThreadKey ? (readThreadsCache[currentThreadKey] || 0) : 0;
+      const isOwnPost = currentUser && post.authorUid === currentUser.uid;
+      const newPostBadge = (post.createdAt && lastRead && post.createdAt > lastRead && !isOwnPost) ? `<span class="post-new-badge">🆕 新着</span>` : '';
+      const aiNewBadge = isAiMarkedUnread ? `<span class="ai-new-badge">🌰 新規メッセージ</span>` : '';
 
       const adminInfo = canViewEmail() ? `<span class="admin-email">${escapeHtml(post.authorEmail || 'メール不明')}</span>` : '';
       const replyLabel = (post.parentId && postNumberMap.has(post.parentId)) ? `<span class="reply-target-label">↩ >>${postNumberMap.get(post.parentId)}</span>` : '';
       const fileHtml = post.file ? buildFileHtml(post.file) : '';
 
-      const badgeManageBtn = canManageBadge()
-        ? `<button class="badge-manage-btn" data-badge-uid="${post.authorUid}" data-badge-email="${escapeHtml(post.authorEmail || '')}">バッジ管理</button>`
-        : '';
-      const banBtn = (canBan() && post.authorUid && !isProtected)
-        ? (isBanned
-            ? `<button class="ban-btn" data-ban-action="unban" data-ban-uid="${post.authorUid}" data-ban-email="${escapeHtml(post.authorEmail || '')}">BAN解除</button>`
-            : `<button class="ban-btn" data-ban-action="ban" data-ban-uid="${post.authorUid}" data-ban-email="${escapeHtml(post.authorEmail || '')}">BAN</button>`)
-        : '';
-
       const postDiv = document.createElement('div');
-      postDiv.className = 'post-card' + (isBanned ? ' banned-post' : '');
+      postDiv.className = 'post-card' + (isBanned ? ' banned-post' : '') + (isAiMarkedUnread ? ' ai-unread-card' : '');
       postDiv.innerHTML = `
         <div class="font-bold text-gray-700 mb-1 flex flex-wrap items-baseline gap-x-1 items-center">
-          <span class="post-number">${number}</span>${newPostBadge}<span>：</span>
+          <span class="post-number">${number}</span>${aiNewBadge}${newPostBadge}<span>：</span>
           <span class="post-author">${escapeHtml(post.author || '名無しさん')}</span>
           ${opBadge}${buildPostRoleBadge(post)}${buildPostCustomBadge(post)}
           ${isBanned ? `<span class="banned-mark">BAN中</span>` : ''}
           <span>：</span><span class="text-gray-500 text-xs font-normal">${date}</span>${adminInfo}
           <span class="ml-auto flex gap-1">
-            ${badgeManageBtn}${banBtn}
+            ${canManageBadge() ? `<button class="badge-manage-btn" data-badge-uid="${post.authorUid}" data-badge-email="${escapeHtml(post.authorEmail || '')}">バッジ管理</button>` : ''}
+            ${(canBan() && post.authorUid && !isProtected) ? `<button class="ban-btn" data-ban-action="${isBanned ? 'unban' : 'ban'}" data-ban-uid="${post.authorUid}" data-ban-email="${escapeHtml(post.authorEmail || '')}">${isBanned ? 'BAN解除' : 'BAN'}</button>` : ''}
             <button class="reply-btn" data-reply-key="${post.key}">返信</button>
             ${canDelete() || canDo('canDeletePost') ? `<button class="delete-btn" data-post-key="${post.key}">削除</button>` : ''}
           </span>
@@ -2767,14 +2125,9 @@
       `;
 
       postDiv.querySelector('.reply-btn')?.addEventListener('click', () => onReplyClick(post.key));
-      postDiv.querySelector('.delete-btn')?.addEventListener('click', () => deletePost(currentThreadKey, post.key, postNumberMap.get(post.key)));
-      postDiv.querySelector('.badge-manage-btn')?.addEventListener('click', (e) => {
-        openBadgeModal(e.currentTarget.dataset.badgeUid, e.currentTarget.dataset.badgeEmail);
-      });
-      postDiv.querySelector('.ban-btn')?.addEventListener('click', (e) => {
-        const b = e.currentTarget;
-        handleBanAction(b.dataset.banAction, b.dataset.banUid, b.dataset.banEmail);
-      });
+      postDiv.querySelector('.delete-btn')?.addEventListener('click', () => deletePost(currentThreadKey, post.key));
+      postDiv.querySelector('.badge-manage-btn')?.addEventListener('click', (e) => openBadgeModal(e.currentTarget.dataset.badgeUid, e.currentTarget.dataset.badgeEmail));
+      postDiv.querySelector('.ban-btn')?.addEventListener('click', (e) => handleBanAction(e.currentTarget.dataset.banAction, e.currentTarget.dataset.banUid, e.currentTarget.dataset.banEmail));
 
       wrap.appendChild(postDiv);
 
@@ -2789,151 +2142,68 @@
     }
 
     async function handleBanAction(action, uid, email) {
-      if (!canBan()) { showBanner('BAN権限がありません。', true); return; }
-      if (!uid && !email) return;
-      if (isProtectedEmail(email) || (uid && isProtectedUid(uid))) {
-        showBanner('管理者および主はBANできません。', true);
-        return;
-      }
-
+      if (!canBan() || (!uid && !email) || isProtectedEmail(email) || (uid && isProtectedUid(uid))) return;
       if (action === 'ban') {
-        try {
-          const now = Date.now();
-          const data = { bannedAt: now, bannedBy: currentUser.email, email: email || '', uid: uid || '' };
-          const ops = [];
-          if (uid) ops.push(set(ref(db, `bans/${uid}`), data));
-          if (email) {
-            const ek = emailToKey(email);
-            if (ek) ops.push(set(ref(db, `bans/${ek}`), data));
-          }
-          await Promise.all(ops);
-          showBanner('BANしました', false);
-        } catch (err) {
-          showBanner('BAN失敗: ' + (err.code || err.message || '不明なエラー'), true);
-        }
-      } else if (action === 'unban') {
-        try {
-          const ops = [];
-          if (uid) ops.push(remove(ref(db, `bans/${uid}`)));
-          if (email) {
-            const ek = emailToKey(email);
-            if (ek) ops.push(remove(ref(db, `bans/${ek}`)));
-          }
-          await Promise.all(ops);
-          showBanner('BANを解除しました', false);
-        } catch (err) {
-          showBanner('解除失敗: ' + (err.code || err.message || '不明なエラー'), true);
-        }
+        const data = { bannedAt: Date.now(), bannedBy: currentUser.email, email: email || '', uid: uid || '' };
+        const ops = [];
+        if (uid) ops.push(set(ref(db, `bans/${uid}`), data));
+        if (email) ops.push(set(ref(db, `bans/${emailToKey(email)}`), data));
+        await Promise.all(ops);
+        showBanner('BANしました', false);
+      } else {
+        const ops = [];
+        if (uid) ops.push(remove(ref(db, `bans/${uid}`)));
+        if (email) ops.push(remove(ref(db, `bans/${emailToKey(email)}`)));
+        await Promise.all(ops);
+        showBanner('BANを解除しました', false);
       }
     }
 
     const banModal = document.getElementById('banModal');
-    const banListContainer = document.getElementById('banListContainer');
-    window.openBanModal = function() {
-      if (!canBan()) { showBanner('BAN管理権限がありません。', true); return; }
-      banModal.classList.remove('hidden');
-      renderBanList();
-    };
+    window.openBanModal = function() { if (canBan()) { banModal.classList.remove('hidden'); renderBanList(); } };
     document.getElementById('banCloseBtn').addEventListener('click', () => banModal.classList.add('hidden'));
-    banModal.addEventListener('click', (e) => { if (e.target.id === 'banModal') banModal.classList.add('hidden'); });
-
     function renderBanList() {
-      banListContainer.innerHTML = '';
-      const entries = Object.entries(bansCache || {});
-      const byUid = {};
-      const byEmailKey = {};
-      entries.forEach(([key, val]) => {
-        if (!val) return;
-        if (key.startsWith('em_')) byEmailKey[key] = val;
-        else byUid[key] = val;
-      });
-      Object.entries(byUid).forEach(([uid, b]) => {
+      const container = document.getElementById('banListContainer');
+      container.innerHTML = '';
+      Object.entries(bansCache || {}).forEach(([k, b]) => {
+        if (!b) return;
         const row = document.createElement('div');
         row.className = 'ban-list-row';
-        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(b.email || '（メール不明）')}</div><div class="meta-line">UID: ${escapeHtml(uid)}</div></div><button class="unban-btn">解除</button>`;
-        row.querySelector('.unban-btn').addEventListener('click', () => handleBanAction('unban', uid, b.email));
-        banListContainer.appendChild(row);
+        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(b.email || k)}</div></div><button class="unban-btn">解除</button>`;
+        row.querySelector('.unban-btn').addEventListener('click', () => handleBanAction('unban', k.startsWith('em_') ? '' : k, b.email));
+        container.appendChild(row);
       });
-      Object.entries(byEmailKey).forEach(([ek, b]) => {
-        if (Object.values(byUid).some(u => u.email && b.email && u.email.toLowerCase() === b.email.toLowerCase())) return;
-        const row = document.createElement('div');
-        row.className = 'ban-list-row';
-        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(b.email || '（メール不明）')}</div></div><button class="unban-btn">解除</button>`;
-        row.querySelector('.unban-btn').addEventListener('click', () => handleBanAction('unban', '', b.email));
-        banListContainer.appendChild(row);
-      });
-      if (banListContainer.children.length === 0) {
-        banListContainer.innerHTML = '<p class="text-xs text-gray-400">現在BANされているユーザーはいません。</p>';
-      }
     }
-
     document.getElementById('banAddBtn').addEventListener('click', async () => {
-      if (!canBan()) return;
       const email = document.getElementById('banEmailInput').value.trim().toLowerCase();
-      const reason = document.getElementById('banReasonInput').value.trim();
       if (!email || isProtectedEmail(email)) return;
-      const ek = emailToKey(email);
-      await set(ref(db, `bans/${ek}`), { bannedAt: Date.now(), bannedBy: currentUser.email, email, reason });
-      document.getElementById('banEmailInput').value = '';
-      document.getElementById('banReasonInput').value = '';
-      showBanner('BANしました', false);
+      await set(ref(db, `bans/${emailToKey(email)}`), { bannedAt: Date.now(), bannedBy: currentUser.email, email, reason: document.getElementById('banReasonInput').value.trim() });
       renderBanList();
     });
-
     document.getElementById('forceUnbanAllBtn').addEventListener('click', async () => {
-      if (!canBan()) return;
-      await remove(ref(db, 'bans'));
-      await remove(ref(db, 'deviceBans'));
-      showBanner('✅ 全BANを強制解除しました', false);
-      renderBanList();
+      await remove(ref(db, 'bans')); await remove(ref(db, 'deviceBans')); renderBanList(); showBanner('✅ 全BANを強制解除しました', false);
     });
-
     document.getElementById('cleanupAutoBansBtn').addEventListener('click', async () => {
-      if (!canBan()) return;
       const snap = await get(ref(db, 'bans'));
       if (!snap.exists()) return;
       const keys = [];
       snap.forEach(c => { if (c.val()?.bannedBy === 'SYSTEM_DEVICE_LINK') keys.push(c.key); });
       for (const k of keys) await remove(ref(db, `bans/${k}`));
-      showBanner(`自動連鎖BANを ${keys.length} 件削除しました`, false);
       renderBanList();
     });
 
     const userModal = document.getElementById('userModal');
-    window.openUserModal = function() {
-      if (!canBan()) return;
-      userModal.classList.remove('hidden');
-      renderUserList();
-    };
+    window.openUserModal = function() { if (canBan()) { userModal.classList.remove('hidden'); renderUserList(); } };
     document.getElementById('userCloseBtn').addEventListener('click', () => userModal.classList.add('hidden'));
-    userModal.addEventListener('click', (e) => { if (e.target.id === 'userModal') userModal.classList.add('hidden'); });
-    document.getElementById('userSearchInput').addEventListener('input', renderUserList);
-    document.getElementById('userShowOnlyNotBanned').addEventListener('change', renderUserList);
-    document.getElementById('userShowOnlyNicknamed').addEventListener('change', renderUserList);
-
+    ['userSearchInput', 'userShowOnlyNotBanned', 'userShowOnlyNicknamed'].forEach(id => document.getElementById(id).addEventListener('input', renderUserList));
     function renderUserList() {
       const container = document.getElementById('userListContainer');
       container.innerHTML = '';
-      const keyword = (document.getElementById('userSearchInput').value || '').trim().toLowerCase();
-      const onlyNotBanned = document.getElementById('userShowOnlyNotBanned').checked;
-      const onlyNicknamed = document.getElementById('userShowOnlyNicknamed').checked;
-
-      const list = Object.entries(knownUsersCache || {}).map(([uid, u]) => ({ uid, ...(u || {}) }));
-      let filtered = list;
-      if (keyword) {
-        filtered = filtered.filter(u => {
-          const nick = nicknamesCache[u.uid]?.nickname || '';
-          return fuzzyMatch(keyword, u.email, u.uid, nick);
-        });
-      }
-      if (onlyNotBanned) {
-        filtered = filtered.filter(u => !bansCache[u.uid] && !bansCache[emailToKey(u.email)]);
-      }
-      if (onlyNicknamed) {
-        filtered = filtered.filter(u => Boolean(nicknamesCache[u.uid]?.nickname));
-      }
-      document.getElementById('userCountLabel').textContent = filtered.length;
-      filtered.forEach(u => {
+      const keyword = document.getElementById('userSearchInput').value.trim().toLowerCase();
+      const list = Object.entries(knownUsersCache || {}).map(([uid, u]) => ({ uid, ...(u || {}) }))
+        .filter(u => !keyword || fuzzyMatch(keyword, u.email, u.uid, nicknamesCache[u.uid]?.nickname || ''));
+      document.getElementById('userCountLabel').textContent = list.length;
+      list.forEach(u => {
         const row = document.createElement('div');
         row.className = 'user-row';
         row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(u.email || '')}</div><div class="meta-line">UID: ${escapeHtml(u.uid)}</div></div>`;
@@ -2941,67 +2211,27 @@
       });
     }
 
-    let nicknameEditingUid = null;
-    let nicknameEditingEmail = '';
-    window.openNicknameModal = function(uid, email) {
-      if (!canSetNickname()) return;
-      nicknameEditingUid = uid;
-      nicknameEditingEmail = email || '';
-      document.getElementById('nicknameTargetEmail').textContent = email || '';
-      document.getElementById('nicknameInput').value = nicknamesCache[uid]?.nickname || '';
-      document.getElementById('nicknameModal').classList.remove('hidden');
-    };
-    document.getElementById('nicknameCancelBtn').addEventListener('click', () => document.getElementById('nicknameModal').classList.add('hidden'));
-    document.getElementById('nicknameSaveBtn').addEventListener('click', async () => {
-      const nickname = document.getElementById('nicknameInput').value.trim();
-      if (!nickname || !nicknameEditingUid) return;
-      await set(ref(db, `nicknames/${nicknameEditingUid}`), { nickname, email: nicknameEditingEmail, updatedAt: Date.now(), updatedBy: currentUser.email });
-      document.getElementById('nicknameModal').classList.add('hidden');
-      showBanner('ニックネームを保存しました', false);
-    });
-    document.getElementById('nicknameDeleteBtn').addEventListener('click', async () => {
-      if (!nicknameEditingUid) return;
-      await remove(ref(db, `nicknames/${nicknameEditingUid}`));
-      document.getElementById('nicknameModal').classList.add('hidden');
-      showBanner('ニックネームを削除しました', false);
-    });
-
     const pendingModal = document.getElementById('pendingModal');
-    window.openPendingModal = function() {
-      if (!canApprove()) return;
-      pendingModal.classList.remove('hidden');
-      renderPendingList();
-    };
+    window.openPendingModal = function() { if (canApprove()) { pendingModal.classList.remove('hidden'); renderPendingList(); } };
     document.getElementById('pendingCloseBtn').addEventListener('click', () => pendingModal.classList.add('hidden'));
-    pendingModal.addEventListener('click', (e) => { if (e.target.id === 'pendingModal') pendingModal.classList.add('hidden'); });
-
     function renderPendingList() {
       const container = document.getElementById('pendingListContainer');
       container.innerHTML = '';
       const entries = Object.entries(pendingCache || {});
       document.getElementById('pendingCountLabel').textContent = entries.length;
-      if (entries.length === 0) {
-        container.innerHTML = '<p class="text-xs text-gray-400">承認待ちのユーザーはいません。</p>';
-        return;
-      }
       entries.forEach(([uid, p]) => {
         const row = document.createElement('div');
         row.className = 'pending-row';
-        row.innerHTML = `
-          <div class="info"><div class="email-line">${escapeHtml(p.email || '')}</div><div class="meta-line">UID: ${escapeHtml(uid)}</div></div>
-          <div class="action-btns"><button class="approve-btn">承認</button><button class="reject-btn">拒否</button></div>
-        `;
+        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(p.email || '')}</div></div><div class="action-btns"><button class="approve-btn">承認</button><button class="reject-btn">拒否</button></div>`;
         row.querySelector('.approve-btn').addEventListener('click', async () => {
           await set(ref(db, `approvedUsers/${uid}`), { email: p.email || '', approvedAt: Date.now(), approvedBy: currentUser.email });
           await remove(ref(db, `pendingUsers/${uid}`));
-          await sendDiscordAdminActionNotification('承認', p.email || '', currentUser.email || '');
           renderPendingList();
         });
         row.querySelector('.reject-btn').addEventListener('click', async () => {
           if (isProtectedEmail(p.email)) return;
           await set(ref(db, `bans/${uid}`), { bannedAt: Date.now(), bannedBy: currentUser.email, email: p.email || '', reason: '承認拒否' });
           await remove(ref(db, `pendingUsers/${uid}`));
-          await sendDiscordAdminActionNotification('拒否', p.email || '', currentUser.email || '');
           renderPendingList();
         });
         container.appendChild(row);
@@ -3009,32 +2239,24 @@
     }
 
     const publishModal = document.getElementById('publishModal');
-    window.openPublishModal = function() {
-      if (!canPublish()) return;
-      document.getElementById('publishUrlInput').value = siteStatusCache.messageUrl || '';
-      updatePublishModalUI();
-      publishModal.classList.remove('hidden');
-    };
+    window.openPublishModal = function() { if (canPublish()) { document.getElementById('publishUrlInput').value = siteStatusCache.messageUrl || ''; updatePublishModalUI(); publishModal.classList.remove('hidden'); } };
     function updatePublishModalUI() {
-      const labelEl = document.getElementById('publishStatusLabel');
+      const el = document.getElementById('publishStatusLabel');
       const btn = document.getElementById('publishToggleBtn');
-      if (!labelEl || !btn) return;
-      const isPublished = siteStatusCache.published !== false;
-      labelEl.textContent = isPublished ? '🌐 公開中' : '🚫 非公開中';
-      btn.textContent = isPublished ? '非公開にする' : '公開する';
+      if (!el || !btn) return;
+      const pub = siteStatusCache.published !== false;
+      el.textContent = pub ? '🌐 公開中' : '🚫 非公開中';
+      btn.textContent = pub ? '非公開にする' : '公開する';
     }
     document.getElementById('publishCancelBtn').addEventListener('click', () => publishModal.classList.add('hidden'));
     document.getElementById('publishSaveUrlBtn').addEventListener('click', async () => {
-      const url = document.getElementById('publishUrlInput').value.trim();
-      await update(ref(db, 'siteStatus'), { messageUrl: url, updatedAt: Date.now(), updatedBy: currentUser.email });
+      await update(ref(db, 'siteStatus'), { messageUrl: document.getElementById('publishUrlInput').value.trim(), updatedAt: Date.now(), updatedBy: currentUser.email });
       showBanner('URLを保存しました', false);
     });
     document.getElementById('publishToggleBtn').addEventListener('click', async () => {
       const newState = !(siteStatusCache.published !== false);
-      const url = document.getElementById('publishUrlInput').value.trim();
-      await update(ref(db, 'siteStatus'), { published: newState, messageUrl: url, updatedAt: Date.now(), updatedBy: currentUser.email });
+      await update(ref(db, 'siteStatus'), { published: newState, messageUrl: document.getElementById('publishUrlInput').value.trim(), updatedAt: Date.now(), updatedBy: currentUser.email });
       publishModal.classList.add('hidden');
-      showBanner(newState ? 'サイトを公開しました' : 'サイトを非公開にしました', false);
     });
 
     const COLOR_PRESETS = ['#7c2d12', '#dc2626', '#ea580c', '#d97706', '#16a34a', '#0284c7', '#1e40af', '#7c3aed', '#111827'];
@@ -3043,13 +2265,8 @@
       row.innerHTML = '';
       COLOR_PRESETS.forEach((c) => {
         const sw = document.createElement('div');
-        sw.className = 'color-swatch';
-        sw.style.background = c;
-        sw.addEventListener('click', () => {
-          document.getElementById('badgeColorPicker').value = c;
-          document.getElementById('badgeColorText').value = c;
-          updateBadgePreview();
-        });
+        sw.className = 'color-swatch'; sw.style.background = c;
+        sw.addEventListener('click', () => { document.getElementById('badgeColorPicker').value = c; document.getElementById('badgeColorText').value = c; updateBadgePreview(); });
         row.appendChild(sw);
       });
     }
@@ -3061,7 +2278,6 @@
     function openBadgeModal(uid, email) {
       if (!canManageBadge()) return;
       badgeEditingTarget = { uid, email };
-      badgeEditingBadgeId = null;
       document.getElementById('badgeTargetEmail').textContent = email || '';
       document.getElementById('badgeEditor').classList.add('hidden');
       renderBadgeList();
@@ -3070,29 +2286,19 @@
     function renderBadgeList() {
       const container = document.getElementById('badgeListContainer');
       container.innerHTML = '';
-      const badges = customBadgesCache[badgeEditingTarget.uid] || {};
-      Object.entries(badges).forEach(([bid, b]) => {
+      Object.entries(customBadgesCache[badgeEditingTarget.uid] || {}).forEach(([bid, b]) => {
         const row = document.createElement('div');
         row.className = 'badge-list-item';
         row.innerHTML = `<div class="badge-chip-wrap"><span class="custom-badge" style="background:${escapeHtml(b.color || '#666')}">${escapeHtml(b.label || '')}</span></div><button class="btn-mini btn-del">削除</button>`;
-        row.querySelector('.btn-del').addEventListener('click', async () => {
-          await remove(ref(db, `customBadges/${badgeEditingTarget.uid}/${bid}`));
-          renderBadgeList();
-        });
+        row.querySelector('.btn-del').addEventListener('click', async () => { await remove(ref(db, `customBadges/${badgeEditingTarget.uid}/${bid}`)); renderBadgeList(); });
         container.appendChild(row);
       });
     }
     document.getElementById('badgeCloseBtn').addEventListener('click', () => document.getElementById('badgeModal').classList.add('hidden'));
-    document.getElementById('addBadgeBtn').addEventListener('click', () => {
-      badgeEditingBadgeId = null;
-      document.getElementById('badgeEditor').classList.remove('hidden');
-    });
+    document.getElementById('addBadgeBtn').addEventListener('click', () => document.getElementById('badgeEditor').classList.remove('hidden'));
     document.getElementById('badgeEditorCancelBtn').addEventListener('click', () => document.getElementById('badgeEditor').classList.add('hidden'));
     document.getElementById('badgeLabelInput').addEventListener('input', updateBadgePreview);
-    document.getElementById('badgeColorPicker').addEventListener('input', (e) => {
-      document.getElementById('badgeColorText').value = e.target.value;
-      updateBadgePreview();
-    });
+    document.getElementById('badgeColorPicker').addEventListener('input', (e) => { document.getElementById('badgeColorText').value = e.target.value; updateBadgePreview(); });
     document.getElementById('badgeSaveBtn').addEventListener('click', async () => {
       if (!badgeEditingTarget) return;
       const label = document.getElementById('badgeLabelInput').value.trim();
@@ -3100,9 +2306,8 @@
       if (!label) return;
       const features = {};
       document.querySelectorAll('.badge-feature-checkbox:checked').forEach(cb => { features[cb.value] = true; });
-      const uid = badgeEditingTarget.uid;
-      await set(push(ref(db, `customBadges/${uid}`)), { label, color, features, grantedBy: currentUser.email, grantedAt: Date.now() });
-      if (Object.keys(features).length > 0) await set(ref(db, `badgeFeatures/${uid}`), features);
+      await set(push(ref(db, `customBadges/${badgeEditingTarget.uid}`)), { label, color, features, grantedBy: currentUser.email, grantedAt: Date.now() });
+      if (Object.keys(features).length > 0) await set(ref(db, `badgeFeatures/${badgeEditingTarget.uid}`), features);
       document.getElementById('badgeEditor').classList.add('hidden');
       renderBadgeList();
     });
@@ -3113,24 +2318,13 @@
       activeReplyParentId = (activeReplyParentId === parentId) ? null : parentId;
       renderPostsFromCache();
     }
-
     function openReplyBox(parentId) {
       document.querySelectorAll('.inline-reply-box').forEach(el => el.remove());
-      const targetWrap = postsContainer.querySelector(`.post-tree[data-post-key="${parentId}"]`);
-      const targetCard = targetWrap?.querySelector('.post-card');
+      const targetCard = postsContainer.querySelector(`.post-tree[data-post-key="${parentId}"] > .post-card`);
       if (!targetCard) return;
-      const parentNum = postNumberMap.get(parentId) || '?';
       const box = document.createElement('div');
       box.className = 'inline-reply-box';
-      box.innerHTML = `
-        <div class="reply-target-label">>>${parentNum} への返信</div>
-        <textarea class="reply-textarea" placeholder="返信を入力（最大2000文字）" maxlength="2000"></textarea>
-        <div class="mt-2"><input type="file" class="reply-file text-xs" accept="image/*"></div>
-        <div class="flex justify-end gap-2 mt-2">
-          <button class="reply-cancel-btn">キャンセル</button>
-          <button class="reply-send-btn bg-red-800 hover:bg-red-900 text-white text-xs py-1.5 px-4 rounded">返信する</button>
-        </div>
-      `;
+      box.innerHTML = `<div class="reply-target-label">>>${postNumberMap.get(parentId) || '?'} への返信</div><textarea class="reply-textarea" maxlength="2000"></textarea><div class="mt-2"><input type="file" class="reply-file text-xs" accept="image/*"></div><div class="flex justify-end gap-2 mt-2"><button class="reply-cancel-btn">キャンセル</button><button class="reply-send-btn bg-red-800 text-white text-xs py-1.5 px-4 rounded">返信する</button></div>`;
       targetCard.insertAdjacentElement('afterend', box);
       const ta = box.querySelector('.reply-textarea');
       const fileInp = box.querySelector('.reply-file');
@@ -3139,26 +2333,13 @@
         const content = ta.value.trim();
         const file = fileInp.files[0];
         if (!content && !file) return;
-        let fileData = null;
-        if (file) fileData = await fileToBase64Image(file);
+        const fileData = file ? await fileToBase64Image(file) : null;
         const newPostRef = push(ref(db, `threads/${currentThreadKey}/posts`));
         const targetThreadKey = currentThreadKey;
-        await set(newPostRef, {
-          author: '名無しさん',
-          content: content || '',
-          createdAt: Date.now(),
-          authorEmail: currentUser.email,
-          authorUid: currentUser.uid,
-          authorRole: userRole || null,
-          badgeVisible: myBadgePublic,
-          parentId,
-          file: fileData
-        });
-        activeReplyParentId = null;
-        box.remove();
-        if (content && /[@＠]どんぐり/.test(content)) {
-          askDonguriAndReply(targetThreadKey, newPostRef.key, content, parentId);
-        }
+        const now = Date.now();
+        await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId, file: fileData });
+        activeReplyParentId = null; box.remove();
+        if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, parentId);
       });
       ta.focus();
     }
@@ -3172,33 +2353,18 @@
       if (!content && !file) return;
       submitBtn.disabled = true;
       try {
-        let fileData = null;
-        if (file) fileData = await fileToBase64Image(file);
+        const fileData = file ? await fileToBase64Image(file) : null;
         document.getElementById('postForm').reset();
         document.getElementById('postPreviewBox').classList.remove('show');
         const newPostRef = push(ref(db, `threads/${currentThreadKey}/posts`));
         const targetThreadKey = currentThreadKey;
-        await set(newPostRef, {
-          author: '名無しさん',
-          content: content || '',
-          createdAt: Date.now(),
-          authorEmail: currentUser.email,
-          authorUid: currentUser.uid,
-          authorRole: userRole || null,
-          badgeVisible: myBadgePublic,
-          parentId: null,
-          file: fileData
-        });
+        const now = Date.now();
+        await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData });
         showBanner('書き込みを保存しました', false);
-        if (content && /[@＠]どんぐり/.test(content)) {
-          askDonguriAndReply(targetThreadKey, newPostRef.key, content, null);
-        }
-      } catch (error) {
-        console.error("投稿エラー:", error);
-        showBanner('保存失敗: ' + (error.code || error.message || '不明なエラー'), true);
-      } finally {
-        submitBtn.disabled = false;
-      }
+        if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, null);
+      } catch (err) {
+        showBanner('保存失敗: ' + (err.message || 'エラー'), true);
+      } finally { submitBtn.disabled = false; }
     });
 
     window.deletePost = async function(threadKey, postKey) {
@@ -3206,7 +2372,6 @@
       await remove(ref(db, `threads/${threadKey}/posts/${postKey}`));
       showBanner('レスを削除しました', false);
     };
-
     window.deleteCurrentThread = async function() {
       if (!canDelete() && !canDo('canDeleteThread')) return;
       if (!currentThreadKey) return;
@@ -3215,28 +2380,15 @@
       showBanner('スレッドを削除しました', false);
       showThreadList();
     };
-
     window.doBackup = async function() {
       if (!canBackup()) return;
-      const payload = {
-        _meta: { exportedAt: new Date().toISOString(), exportedBy: currentUser.email, app: '69ch' },
-        threads: (await get(ref(db, 'threads'))).val() || {},
-        board: (await get(ref(db, 'board'))).val() || {},
-        nicknames: (await get(ref(db, 'nicknames'))).val() || {}
-      };
+      const payload = { _meta: { exportedAt: new Date().toISOString(), exportedBy: currentUser.email, app: '69ch' }, threads: (await get(ref(db, 'threads'))).val() || {}, board: (await get(ref(db, 'board'))).val() || {}, nicknames: (await get(ref(db, 'nicknames'))).val() || {} };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `69ch-backup-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showBanner('バックアップをダウンロードしました', false);
+      const a = document.createElement('a'); a.href = url; a.download = `69ch-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
     };
-
     document.getElementById('restoreInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
+      const file = e.target.files[0]; e.target.value = '';
       if (!file || !canBackup()) return;
       const parsed = JSON.parse(await file.text());
       if (parsed.threads) await set(ref(db, 'threads'), parsed.threads);
