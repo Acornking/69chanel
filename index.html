@@ -17,11 +17,6 @@
     }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     .optimistic-item { opacity: 0.55; pointer-events: none; position: relative; }
-    .optimistic-item::after {
-      content: "送信中..."; position: absolute; right: 12px; top: 50%;
-      transform: translateY(-50%); font-size: 10px; color: #991b1b;
-      background: #fef2f2; padding: 2px 6px; border-radius: 4px; border: 1px solid #fecaca;
-    }
     .optimistic-post { opacity: 0.6; border-left: 3px solid #f59e0b !important; }
     #statusBanner {
       position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
@@ -138,12 +133,9 @@
     .modal-content { background: #fff; border-radius: 8px; padding: 20px; max-width: 560px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
     .color-swatch-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .color-swatch { width: 28px; height: 28px; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
-    .color-swatch.selected { border-color: #111827; box-shadow: 0 0 0 2px #fff inset; }
     .badge-list-item { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f9fafb; margin-bottom: 6px; }
     .badge-list-item .badge-chip-wrap { flex: 1; min-width: 0; }
     .badge-list-item .btn-mini { font-size: 11px; padding: 3px 8px; border-radius: 4px; border: none; cursor: pointer; color: #fff; }
-    .badge-list-item .btn-edit { background: #2563eb; }
-    .badge-list-item .btn-edit:hover { background: #1d4ed8; }
     .badge-list-item .btn-del { background: #dc2626; }
     .badge-list-item .btn-del:hover { background: #b91c1c; }
     .add-badge-btn { background: #16a34a; color: #fff; font-size: 12px; padding: 6px 12px; border-radius: 4px; border: none; cursor: pointer; font-weight: 600; }
@@ -154,45 +146,21 @@
     .ban-list-row { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #fecaca; border-radius: 6px; background: #fef2f2; margin-bottom: 6px; font-size: 12px; }
     .ban-list-row .info { flex: 1; min-width: 0; }
     .ban-list-row .info .email-line { font-family: monospace; font-size: 11px; color: #991b1b; word-break: break-all; }
-    .ban-list-row .info .meta-line { font-size: 10px; color: #6b7280; margin-top: 2px; word-break: break-all; }
     .ban-list-row .unban-btn { background: #16a34a; color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 4px; border: none; cursor: pointer; white-space: nowrap; }
     .ban-list-row .unban-btn:hover { background: #15803d; }
 
     .user-row { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; background: #f9fafb; margin-bottom: 6px; font-size: 12px; }
     .user-row .info { flex: 1; min-width: 0; }
     .user-row .email-line { font-family: monospace; font-size: 12px; color: #1e40af; word-break: break-all; font-weight: 600; }
-    .user-row .nickname-line { font-size: 12px; margin-top: 2px; color: #1d4ed8; font-weight: 700; word-break: break-all; }
-    .user-row .nickname-line .nickname-value { background: #dbeafe; color: #1e3a8a; padding: 1px 6px; border-radius: 4px; display: inline-block; }
-    .user-row .nickname-line .nickname-empty { color: #9ca3af; font-weight: 400; }
     .user-row .meta-line { font-size: 10px; color: #6b7280; margin-top: 2px; word-break: break-all; }
-    .user-row .role-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; color: #fff; font-weight: 700; }
-    .user-row .role-tag.admin { background: #7c2d12; }
-    .user-row .role-tag.owner { background: #1e40af; }
-    .user-row .role-tag.vip   { background: #7c3aed; }
-    .user-row .role-tag.none  { background: #6b7280; }
-    .user-row .role-tag.banned { background: #991b1b; }
-    .user-row .action-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 220px; }
-    .user-row .btn-mini { font-size: 10px; padding: 3px 8px; border-radius: 4px; border: none; cursor: pointer; color: #fff; white-space: nowrap; }
-    .user-row .btn-ban { background: #111827; }
-    .user-row .btn-ban:hover { background: #374151; }
-    .user-row .btn-unban { background: #16a34a; }
-    .user-row .btn-unban:hover { background: #15803d; }
-    .user-row .btn-copy { background: #6b7280; }
-    .user-row .btn-copy:hover { background: #4b5563; }
-    .user-row .btn-nickname { background: #1d4ed8; }
-    .user-row .btn-nickname:hover { background: #1e3a8a; }
-
     .user-search-input { width: 100%; border: 1px solid #d1d5db; padding: 8px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; outline: none; }
-    .user-search-input:focus { border-color: #0369a1; box-shadow: 0 0 0 2px rgba(3,105,161,0.15); }
 
     .pending-row { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; margin-bottom: 6px; font-size: 12px; }
     .pending-row .info { flex: 1; min-width: 0; }
     .pending-row .email-line { font-family: monospace; font-size: 12px; color: #92400e; word-break: break-all; font-weight: 700; }
-    .pending-row .meta-line { font-size: 10px; color: #6b7280; margin-top: 2px; word-break: break-all; }
+    .pending-row .action-btns { display: flex; gap: 4px; }
     .pending-row .approve-btn { background: #16a34a; color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 4px; border: none; cursor: pointer; white-space: nowrap; font-weight: 700; }
-    .pending-row .approve-btn:hover { background: #15803d; }
     .pending-row .reject-btn { background: #dc2626; color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 4px; border: none; cursor: pointer; white-space: nowrap; font-weight: 700; }
-    .pending-row .reject-btn:hover { background: #b91c1c; }
 
     #banOverlay { position: fixed; inset: 0; background: #000; z-index: 99999; display: none; align-items: center; justify-content: center; color: #fff; text-align: center; font-family: sans-serif; flex-direction: column; padding: 20px; }
     #banOverlay.show { display: flex; }
@@ -201,7 +169,6 @@
     #banOverlay .ban-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
     #banOverlay .ban-actions button { font-size: 13px; padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-family: sans-serif; }
     #banOverlay .btn-switch-account { background: #2563eb; color: #fff; }
-    #banOverlay .btn-switch-account:hover { background: #1d4ed8; }
 
     #unpublishedOverlay { position: fixed; inset: 0; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); z-index: 99998; display: none; flex-direction: column; border: 8px solid #78350f; box-shadow: inset 0 0 60px rgba(120, 53, 15, 0.3); box-sizing: border-box; overflow: auto; }
     #unpublishedOverlay.show { display: flex; }
@@ -211,9 +178,7 @@
     #unpublishedOverlay .unp-msg { font-size: 48px; font-weight: bold; letter-spacing: 0.05em; text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,0.1); margin-bottom: 8px; }
     #unpublishedOverlay .unp-sub { font-size: 15px; margin-top: 16px; color: #92400e; line-height: 1.8; max-width: 480px; }
     #unpublishedOverlay .unp-action { margin-top: 36px; }
-    #unpublishedOverlay .unp-go-btn { background: #78350f; color: #fff; font-size: 20px; padding: 16px 56px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-family: sans-serif; box-shadow: 0 5px 0 #451a03; transition: transform 0.1s, box-shadow 0.1s; letter-spacing: 0.1em; }
-    #unpublishedOverlay .unp-go-btn:hover { background: #451a03; }
-    #unpublishedOverlay .unp-go-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #451a03; }
+    #unpublishedOverlay .unp-go-btn { background: #78350f; color: #fff; font-size: 20px; padding: 16px 56px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-family: sans-serif; box-shadow: 0 5px 0 #451a03; letter-spacing: 0.1em; }
     #unpublishedOverlay .unp-footer { margin-top: 24px; font-size: 11px; color: #a16207; font-family: monospace; letter-spacing: 0.05em; }
     #unpublishedOverlay .unp-image { margin: 16px auto 8px; display: flex; align-items: center; justify-content: center; }
     #unpublishedOverlay .unp-image img { max-width: min(280px, 70vw); max-height: 220px; width: auto; height: auto; object-fit: contain; border-radius: 12px; border: 3px solid #78350f; box-shadow: 0 6px 18px rgba(120, 53, 15, 0.35), 0 0 0 3px rgba(255,255,255,0.6) inset; background: #fff; padding: 4px; }
@@ -235,33 +200,17 @@
     body { -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
     input, textarea, [contenteditable="true"] { -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text; user-select: text; }
 
-    .badge-feature-list { margin-top: 6px; font-size: 11px; color: #4b5563; background: #f3f4f6; padding: 6px 8px; border-radius: 4px; border: 1px solid #e5e7eb; }
-    .badge-feature-list .feat-tag { display: inline-block; background: #e5e7eb; padding: 2px 8px; border-radius: 9999px; margin: 2px; font-size: 10px; font-weight: 600; }
-    .badge-feature-list .feat-tag.active { background: #16a34a; color: #fff; }
-
     #boardView { margin-top: 16px; }
-    #boardListContainer {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 640px) {
-      #boardListContainer {
-        grid-template-columns: 1fr;
-      }
-    }
-    .board-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #b45309; display: flex; flex-direction: column; }
+    #boardListContainer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 640px) { #boardListContainer { grid-template-columns: 1fr; } }
+    .board-card { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #b45309; display: flex; flex-direction: column; }
     .board-card .board-title { font-weight: 700; color: #78350f; font-size: 18px; }
     .board-card .board-meta { font-size: 11px; color: #6b7280; margin-top: 2px; }
     .board-card .board-body { margin-top: 8px; font-size: 14px; color: #1f2937; white-space: pre-wrap; word-break: break-word; }
     .board-card .board-img { margin-top: 10px; }
     .board-card .board-img img { max-height: 360px; max-width: 100%; border-radius: 6px; border: 1px solid #e5e7eb; }
-    .board-card .board-img a { font-size: 12px; color: #2563eb; text-decoration: underline; word-break: break-all; }
     .board-delete-btn { background: #dc2626; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 4px; cursor: pointer; border: none; }
-    .board-delete-btn:hover { background: #b91c1c; }
     .board-publish-btn { background: #b45309; color: #fff; font-size: 12px; padding: 8px 18px; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; }
-    .board-publish-btn:hover { background: #92400e; }
-    .board-publish-btn:disabled { background: #9ca3af; cursor: not-allowed; }
     .board-form-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
     .board-readonly-note { font-size: 12px; color: #92400e; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; }
 
@@ -271,15 +220,8 @@
     .unread-count-badge { background: #dc2626; color: #fff; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 9999px; white-space: nowrap; }
     .post-new-badge { background: #f59e0b; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; animation: pulseOrange 1.6s infinite; }
     .unread-only-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #374151; background: #fef3c7; border: 1px solid #fcd34d; padding: 4px 10px; border-radius: 6px; cursor: pointer; user-select: none; }
-    .unread-only-wrap input { cursor: pointer; }
     .thread-list-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; margin-bottom: 12px; }
-    .fuzzy-search-input {
-      border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 10px;
-      font-size: 12px; outline: none; min-width: 190px; background: #fff;
-    }
-    .fuzzy-search-input:focus {
-      border-color: #b45309; box-shadow: 0 0 0 2px rgba(180,83,9,0.15);
-    }
+    .fuzzy-search-input { border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 10px; font-size: 12px; outline: none; min-width: 190px; background: #fff; }
   </style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans p-4 max-w-4xl mx-auto">
@@ -355,12 +297,9 @@
   <div id="publishModal" class="modal-backdrop hidden">
     <div class="modal-content">
       <h3 class="text-lg font-bold text-gray-800 mb-1">🌐 サイト公開設定</h3>
-      <p class="text-xs text-gray-500 mb-4">非公開にすると、一般ユーザー・VIPの画面にFrameが被さります。</p>
       <div class="mb-4 p-3 bg-gray-50 rounded border border-gray-200">
-        <p class="text-xs text-gray-600 mb-1">現在のステータス:</p>
         <p id="publishStatusLabel" class="text-sm font-bold">公開中</p>
       </div>
-      <label class="block text-xs text-gray-600 mb-1">飛び先URL:</label>
       <input type="url" id="publishUrlInput" placeholder="https://example.com/" class="w-full border p-2 rounded text-sm mb-3 font-mono">
       <div class="flex justify-end gap-2 flex-wrap">
         <button id="publishCancelBtn" class="reply-cancel-btn">キャンセル</button>
@@ -373,7 +312,6 @@
   <div id="alarmModal" class="modal-backdrop hidden">
     <div class="modal-content" style="max-width: 520px; border-top: 6px solid #b91c1c;">
       <h3 class="text-lg font-bold text-red-800 mb-1">🚨 手動警報を発令</h3>
-      <label class="block text-xs text-gray-600 mb-1">発令理由（任意）:</label>
       <input type="text" id="alarmReasonInput" maxlength="80" class="w-full border p-2 rounded text-sm mb-3">
       <div class="flex justify-end gap-2 flex-wrap">
         <button id="alarmCancelBtn" class="reply-cancel-btn">キャンセル</button>
@@ -386,135 +324,66 @@
     <div class="modal-content" style="max-width: 620px;">
       <h3 class="text-lg font-bold text-gray-800 mb-1">🏷️ バッジ管理</h3>
       <p class="text-xs text-gray-500 mb-4">対象: <span id="badgeTargetEmail" class="admin-email"></span></p>
-      <div class="mb-3">
-        <p class="text-xs font-bold text-gray-600 mb-2">現在のバッジ:</p>
-        <div id="badgeListContainer"><p class="text-xs text-gray-400">（なし）</p></div>
-      </div>
+      <div id="badgeListContainer" class="mb-3"></div>
       <button id="addBadgeBtn" class="add-badge-btn w-full mb-3">＋ 新しいバッジを追加</button>
       <div id="badgeEditor" class="editor-box hidden">
-        <p class="text-xs font-bold text-gray-700 mb-2" id="badgeEditorTitle">新しいバッジ</p>
-        <label class="block text-xs text-gray-600 mb-1">バッジ名（最大12文字）:</label>
-        <input type="text" id="badgeLabelInput" maxlength="12" class="w-full border p-2 rounded text-sm mb-3">
-        <label class="block text-xs text-gray-600 mb-1">バッジ色:</label>
+        <input type="text" id="badgeLabelInput" maxlength="12" class="w-full border p-2 rounded text-sm mb-3" placeholder="バッジ名">
         <div class="color-swatch-row mb-3" id="badgeColorRow"></div>
         <div class="flex items-center gap-2 mb-3">
           <input type="color" id="badgeColorPicker" value="#ef4444" class="w-10 h-8 border rounded cursor-pointer">
           <input type="text" id="badgeColorText" value="#ef4444" maxlength="7" class="flex-1 border p-2 rounded text-sm font-mono">
         </div>
-        <div class="mb-3">
-          <p class="text-xs text-gray-600 mb-1">プレビュー:</p>
-          <span id="badgePreviewChip" class="custom-badge" style="background:#ef4444;">バッジ</span>
-        </div>
-        <div class="mb-3 p-3 bg-gray-50 rounded border border-gray-200">
-          <p class="text-xs font-bold text-gray-700 mb-2">⚙️ バッジに付与する機能</p>
-          <div class="space-y-1">
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canDeletePost"><span>🗑️ 投稿削除</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canDeleteThread"><span>🧵 スレッド削除</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canBan"><span>🚫 BAN</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canApprove"><span>🔔 承認</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canPublish"><span>🌐 公開設定</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canViewEmail"><span>📧 メール閲覧</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canBackup"><span>💾 バックアップ</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canManageBadge"><span>🏷️ バッジ管理</span></label>
-            <label class="flex items-center gap-2 text-xs text-gray-700 cursor-pointer"><input type="checkbox" class="badge-feature-checkbox" value="canManageBoard"><span>📋 掲示板管理</span></label>
-          </div>
+        <span id="badgePreviewChip" class="custom-badge mb-3" style="background:#ef4444;">バッジ</span>
+        <div class="space-y-1 mb-3">
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canDeletePost"><span>投稿削除</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canDeleteThread"><span>スレッド削除</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canBan"><span>BAN</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canApprove"><span>承認</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canPublish"><span>公開設定</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canViewEmail"><span>メール閲覧</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canBackup"><span>バックアップ</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canManageBadge"><span>バッジ管理</span></label>
+          <label class="flex items-center gap-2 text-xs"><input type="checkbox" class="badge-feature-checkbox" value="canManageBoard"><span>掲示板管理</span></label>
         </div>
         <div class="flex justify-end gap-2">
           <button id="badgeEditorCancelBtn" class="reply-cancel-btn">キャンセル</button>
-          <button id="badgeSaveBtn" class="bg-red-800 hover:bg-red-900 text-white text-xs py-1.5 px-4 rounded font-bold">保存</button>
+          <button id="badgeSaveBtn" class="bg-red-800 text-white text-xs py-1.5 px-4 rounded font-bold">保存</button>
         </div>
       </div>
-      <div class="flex justify-end mt-4">
-        <button id="badgeCloseBtn" class="reply-cancel-btn">閉じる</button>
-      </div>
+      <div class="flex justify-end mt-4"><button id="badgeCloseBtn" class="reply-cancel-btn">閉じる</button></div>
     </div>
   </div>
 
   <div id="banModal" class="modal-backdrop hidden">
     <div class="modal-content">
       <h3 class="text-lg font-bold text-gray-800 mb-1">🚫 BANユーザー管理</h3>
-
-      <div class="p-3 border-2 border-red-700 bg-red-100 rounded mb-4">
-        <p class="text-xs font-bold text-red-800 mb-2">🔓 全BAN強制解除（管理者・主のみ）</p>
-        <p class="text-xs text-red-700 mb-2">
-          現在BANされている<span class="font-bold">全ユーザー</span>のBANを一括解除します。<br>
-          <span class="font-bold">bans / deviceBans を完全に空にします。</span><br>
-          この操作は取り消せません。
-        </p>
-        <button id="forceUnbanAllBtn"
-          class="bg-red-800 hover:bg-red-900 text-white text-sm py-3 px-4 rounded font-bold w-full border-2 border-red-950">
-          🔓 全BAN強制解除する
-        </button>
-      </div>
-
-      <div class="p-3 border border-red-200 bg-red-50 rounded mb-4">
-        <p class="text-xs font-bold text-red-700 mb-2">新規BAN</p>
-        <label class="block text-xs text-gray-600 mb-1">メールアドレス（必須）:</label>
-        <input type="email" id="banEmailInput" class="w-full border p-2 rounded text-sm mb-2 font-mono">
-        <label class="block text-xs text-gray-600 mb-1">理由（任意）:</label>
-        <input type="text" id="banReasonInput" class="w-full border p-2 rounded text-sm mb-2" maxlength="100">
-        <label class="flex items-center gap-2 text-xs text-gray-600 mb-3 cursor-pointer">
-          <input type="checkbox" id="banDeviceCheck" checked>
-          <span>このメールに紐づくデバイスもBANする</span>
-        </label>
-        <button id="banAddBtn" class="bg-red-800 hover:bg-red-900 text-white text-xs py-2 px-4 rounded font-bold w-full">このメールアドレスをBANする</button>
-      </div>
-
-      <div>
-        <p class="text-xs font-bold text-gray-600 mb-2">現在BANされているユーザー:</p>
-        <div id="banListContainer"><p class="text-xs text-gray-400">（読み込み中...）</p></div>
-      </div>
-
-      <div class="mt-4 pt-3 border-t border-gray-200">
-        <p class="text-xs font-bold text-gray-600 mb-2">🛠️ 誤BAN修復ツール</p>
-        <p class="text-xs text-gray-500 mb-2">自動連鎖（SYSTEM_DEVICE_LINK）で登録されたBANのうち、元のBANが既に解除されているものを一括削除します。</p>
-        <button id="cleanupAutoBansBtn" class="bg-amber-700 hover:bg-amber-800 text-white text-xs py-2 px-4 rounded font-bold w-full">🧹 自動連鎖BANをクリーンアップ</button>
-      </div>
-
-      <div class="flex justify-end mt-4">
-        <button id="banCloseBtn" class="reply-cancel-btn">閉じる</button>
-      </div>
+      <button id="forceUnbanAllBtn" class="bg-red-800 text-white text-sm py-2 px-4 rounded font-bold w-full mb-3">🔓 全BAN強制解除する</button>
+      <input type="email" id="banEmailInput" class="w-full border p-2 rounded text-sm mb-2 font-mono" placeholder="メールアドレス">
+      <input type="text" id="banReasonInput" class="w-full border p-2 rounded text-sm mb-2" placeholder="理由">
+      <button id="banAddBtn" class="bg-red-800 text-white text-xs py-2 px-4 rounded font-bold w-full mb-3">BANする</button>
+      <div id="banListContainer" class="mb-3"></div>
+      <button id="cleanupAutoBansBtn" class="bg-amber-700 text-white text-xs py-2 px-4 rounded font-bold w-full mb-3">🧹 自動連鎖BANをクリーンアップ</button>
+      <div class="flex justify-end"><button id="banCloseBtn" class="reply-cancel-btn">閉じる</button></div>
     </div>
   </div>
 
   <div id="userModal" class="modal-backdrop hidden">
     <div class="modal-content" style="max-width: 720px;">
       <h3 class="text-lg font-bold text-gray-800 mb-1">👥 ユーザー一覧</h3>
-      <input type="text" id="userSearchInput" class="user-search-input" placeholder="🔍 メールアドレスまたはニックネームで検索...">
-      <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-        <p class="text-xs text-gray-600">合計: <span id="userCountLabel" class="font-bold">0</span> 人</p>
-        <div class="flex items-center gap-3 flex-wrap">
-          <label class="flex items-center gap-1 text-xs text-gray-600 cursor-pointer"><input type="checkbox" id="userShowOnlyNotBanned"><span>BANされていない人のみ</span></label>
-          <label class="flex items-center gap-1 text-xs text-gray-600 cursor-pointer"><input type="checkbox" id="userShowOnlyNicknamed"><span>ニックネーム設定済みのみ</span></label>
-        </div>
-      </div>
-      <div id="userListContainer" style="max-height: 55vh; overflow-y: auto;"><p class="text-xs text-gray-400">（読み込み中...）</p></div>
+      <input type="text" id="userSearchInput" class="user-search-input" placeholder="🔍 検索...">
+      <p class="text-xs text-gray-600 mb-2">合計: <span id="userCountLabel" class="font-bold">0</span> 人</p>
+      <label class="text-xs mr-3"><input type="checkbox" id="userShowOnlyNotBanned"> 未BANのみ</label>
+      <label class="text-xs"><input type="checkbox" id="userShowOnlyNicknamed"> ニックネーム設定済みのみ</label>
+      <div id="userListContainer" class="mt-2" style="max-height: 55vh; overflow-y: auto;"></div>
       <div class="flex justify-end mt-4"><button id="userCloseBtn" class="reply-cancel-btn">閉じる</button></div>
-    </div>
-  </div>
-
-  <div id="nicknameModal" class="modal-backdrop hidden">
-    <div class="modal-content" style="max-width: 480px;">
-      <h3 class="text-lg font-bold text-gray-800 mb-1">✏️ ニックネーム設定</h3>
-      <p class="text-xs text-gray-500 mb-4">対象: <span id="nicknameTargetEmail" class="admin-email"></span></p>
-      <label class="block text-xs text-gray-600 mb-1">ニックネーム（最大20文字）:</label>
-      <input type="text" id="nicknameInput" maxlength="20" class="w-full border p-2 rounded text-sm mb-3">
-      <div class="flex justify-end gap-2 flex-wrap">
-        <button id="nicknameCancelBtn" class="reply-cancel-btn">キャンセル</button>
-        <button id="nicknameDeleteBtn" class="delete-btn">削除</button>
-        <button id="nicknameSaveBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs py-1.5 px-4 rounded font-bold">保存</button>
-      </div>
     </div>
   </div>
 
   <div id="pendingModal" class="modal-backdrop hidden">
     <div class="modal-content" style="max-width: 640px;">
       <h3 class="text-lg font-bold text-gray-800 mb-1">🔔 承認待ちユーザー</h3>
-      <p class="text-xs text-gray-500 mb-3">初めてログインしたユーザーです。</p>
-      <div class="flex items-center justify-between mb-2">
-        <p class="text-xs text-gray-600">承認待ち: <span id="pendingCountLabel" class="font-bold text-red-700">0</span> 人</p>
-      </div>
-      <div id="pendingListContainer" style="max-height: 55vh; overflow-y: auto;"><p class="text-xs text-gray-400">（読み込み中...）</p></div>
+      <p class="text-xs text-gray-600 mb-2">承認待ち: <span id="pendingCountLabel" class="font-bold text-red-700">0</span> 人</p>
+      <div id="pendingListContainer" style="max-height: 55vh; overflow-y: auto;"></div>
       <div class="flex justify-end mt-4"><button id="pendingCloseBtn" class="reply-cancel-btn">閉じる</button></div>
     </div>
   </div>
@@ -523,16 +392,7 @@
     <div class="bg-white border border-gray-300 rounded-lg shadow p-8 max-w-md mx-auto mt-16 text-center">
       <h1 class="text-3xl font-bold text-red-900 mb-2">シクナイちゃんねる</h1>
       <p class="text-sm text-gray-600 mb-6">ご利用にはGoogleアカウントでのログインが必要です。</p>
-      <button id="googleLoginBtn" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded shadow-sm flex items-center justify-center gap-3 mx-auto transition w-full">
-        <svg width="20" height="20" viewBox="0 0 48 48">
-          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>
-          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.2-4.1 5.6l6.2 5.2C41.4 35.3 44 30.1 44 24c0-1.3-.1-2.3-.4-3.5z"/>
-        </svg>
-        Googleでログイン
-      </button>
-      <p class="text-xs text-amber-700 mt-4 bg-amber-50 border border-amber-200 rounded p-2">⚠️ 初回ログイン時は管理者の承認が必要です</p>
+      <button id="googleLoginBtn" class="bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-6 rounded shadow-sm w-full">Googleでログイン</button>
     </div>
   </div>
 
@@ -544,14 +404,8 @@
           <span id="connDot" class="inline-block w-2 h-2 rounded-full bg-gray-400"></span>
           <span id="connText">接続中...</span>
           <span id="roleBadgeContainer"></span>
-          <label id="badgeToggleWrap" class="badge-toggle-wrap hidden">
-            <input type="checkbox" id="badgeToggle" checked>
-            <span>バッジを他の人に見せる</span>
-          </label>
-          <label id="emailToggleWrap" class="badge-toggle-wrap hidden">
-            <input type="checkbox" id="emailToggle" checked>
-            <span>メールアドレスを表示</span>
-          </label>
+          <label id="badgeToggleWrap" class="badge-toggle-wrap hidden"><input type="checkbox" id="badgeToggle" checked><span>バッジを他の人に見せる</span></label>
+          <label id="emailToggleWrap" class="badge-toggle-wrap hidden"><input type="checkbox" id="emailToggle" checked><span>メールアドレスを表示</span></label>
         </p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
@@ -568,8 +422,8 @@
         </div>
         <button id="boardBtn" class="board-publish-btn" onclick="showBoardView()">📋 掲示板</button>
         <span id="userEmail" class="text-xs text-gray-500 hidden"></span>
-        <button id="logoutBtn" onclick="doLogout()" class="bg-gray-500 hover:bg-gray-600 text-white text-xs py-1.5 px-3 rounded transition shadow">ログアウト</button>
-        <button id="backToListBtn" onclick="showThreadList()" class="hidden bg-gray-600 hover:bg-gray-700 text-white text-xs py-1.5 px-3 rounded transition shadow">← スレッド一覧に戻る</button>
+        <button id="logoutBtn" onclick="doLogout()" class="bg-gray-500 hover:bg-gray-600 text-white text-xs py-1.5 px-3 rounded">ログアウト</button>
+        <button id="backToListBtn" onclick="showThreadList()" class="hidden bg-gray-600 hover:bg-gray-700 text-white text-xs py-1.5 px-3 rounded">← スレッド一覧に戻る</button>
       </div>
     </header>
 
@@ -580,34 +434,22 @@
           <input type="text" id="threadTitle" placeholder="スレッドのタイトルを入力（必須）" maxlength="100" class="w-full border p-2 rounded text-sm" required>
           <textarea id="firstPostContent" rows="3" placeholder="最初の書き込み内容（任意）" maxlength="2000" class="w-full border p-2 rounded text-sm"></textarea>
           <div>
-            <label class="block text-xs text-gray-600 mb-1">画像を添付（任意）:</label>
             <input type="file" id="threadFileInput" accept="image/*" class="text-xs text-gray-600 w-full">
-            <div class="preview-box" id="threadPreviewBox">
-              <img id="threadPreviewImg" alt="プレビュー">
-              <div class="preview-info" id="threadPreviewInfo"></div>
-            </div>
+            <div class="preview-box" id="threadPreviewBox"><img id="threadPreviewImg" alt="プレビュー"><div class="preview-info" id="threadPreviewInfo"></div></div>
           </div>
-          <button type="submit" id="createThreadBtn" class="bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-6 rounded text-sm transition shadow-sm">スレッドを立てる</button>
+          <button type="submit" id="createThreadBtn" class="bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-6 rounded text-sm">スレッドを立てる</button>
         </form>
       </section>
 
       <main>
         <div class="thread-list-header">
-          <h2 class="text-xl font-bold text-gray-700 flex items-center gap-2">
-            スレッド一覧
-            <span id="unreadCountLabel" class="unread-count-badge hidden">0</span>
-          </h2>
+          <h2 class="text-xl font-bold text-gray-700 flex items-center gap-2">スレッド一覧 <span id="unreadCountLabel" class="unread-count-badge hidden">0</span></h2>
           <div class="flex items-center gap-2 flex-wrap">
             <input type="search" id="threadFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 曖昧検索（タイトル・レス）...">
-            <label class="unread-only-wrap" id="unreadOnlyWrap">
-              <input type="checkbox" id="unreadOnlyCheck">
-              <span>🆕 新着のみ表示</span>
-            </label>
+            <label class="unread-only-wrap"><input type="checkbox" id="unreadOnlyCheck"><span>🆕 新着のみ表示</span></label>
           </div>
         </div>
-        <div id="threadsContainer" class="space-y-2 threads-scroll pr-1">
-          <p class="text-gray-500 text-sm"><span class="loading-spinner"></span> スレッドを読み込み中...</p>
-        </div>
+        <div id="threadsContainer" class="space-y-2 threads-scroll pr-1"></div>
       </main>
     </div>
 
@@ -627,14 +469,10 @@
           <textarea id="postContent" rows="4" placeholder="コメントを入力してください。「@どんぐり」は原則その質問だけに答えます（番号指定・スレッド/画像についての質問時のみ対象を読み込みます）。" maxlength="2000" class="w-full border p-2 rounded text-sm"></textarea>
           <div class="flex items-center justify-between flex-wrap gap-3">
             <div class="flex-1 min-w-[200px]">
-              <label class="block text-xs text-gray-600 mb-1">画像を添付（任意）:</label>
               <input type="file" id="fileInput" accept="image/*" class="text-xs text-gray-600 w-full">
-              <div class="preview-box" id="postPreviewBox">
-                <img id="postPreviewImg" alt="プレビュー">
-                <div class="preview-info" id="postPreviewInfo"></div>
-              </div>
+              <div class="preview-box" id="postPreviewBox"><img id="postPreviewImg" alt="プレビュー"><div class="preview-info" id="postPreviewInfo"></div></div>
             </div>
-            <button type="submit" id="submitBtn" class="bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-6 rounded text-sm transition shadow-sm whitespace-nowrap">書き込む</button>
+            <button type="submit" id="submitBtn" class="bg-red-800 hover:bg-red-900 text-white font-bold py-2 px-6 rounded text-sm whitespace-nowrap">書き込む</button>
           </div>
         </form>
       </section>
@@ -644,9 +482,7 @@
           <h3 class="text-lg font-bold text-gray-700">レス一覧</h3>
           <input type="search" id="postFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 レス内を曖昧検索...">
         </div>
-        <div id="postsContainer" class="post-tree">
-          <p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>
-        </div>
+        <div id="postsContainer" class="post-tree"></div>
       </main>
     </div>
 
@@ -655,35 +491,20 @@
         <h2 class="text-xl font-bold text-gray-700">📋 掲示板</h2>
         <div class="flex items-center gap-2 flex-wrap">
           <input type="search" id="boardFuzzySearchInput" class="fuzzy-search-input" placeholder="🔍 掲示板を曖昧検索...">
-          <button onclick="showThreadList()" class="bg-gray-600 hover:bg-gray-700 text-white text-xs py-1.5 px-3 rounded transition shadow">← スレッド一覧に戻る</button>
+          <button onclick="showThreadList()" class="bg-gray-600 text-white text-xs py-1.5 px-3 rounded">← スレッド一覧に戻る</button>
         </div>
       </div>
       <div id="boardReadonlyNote" class="board-readonly-note hidden">📖 掲示板は閲覧のみ可能です。</div>
       <div id="boardFormWrapper" class="board-form-box">
-        <h3 class="text-md font-bold text-gray-700 mb-2">✏️ 新しいお知らせ・イベント投稿</h3>
         <form id="boardForm" class="space-y-3">
-          <div>
-            <label class="block text-xs text-gray-600 mb-1">タイトル（必須）:</label>
-            <input type="text" id="boardTitle" maxlength="100" class="w-full border p-2 rounded text-sm" required>
-          </div>
-          <div>
-            <label class="block text-xs text-gray-600 mb-1">本文（任意）:</label>
-            <textarea id="boardContent" rows="4" maxlength="3000" class="w-full border p-2 rounded text-sm"></textarea>
-          </div>
-          <div>
-            <label class="block text-xs text-gray-600 mb-1">画像を添付（任意）:</label>
-            <input type="file" id="boardFileInput" accept="image/*" class="text-xs text-gray-600 w-full">
-            <div class="preview-box" id="boardPreviewBox">
-              <img id="boardPreviewImg" alt="プレビュー">
-              <div class="preview-info" id="boardPreviewInfo"></div>
-            </div>
-          </div>
+          <input type="text" id="boardTitle" maxlength="100" class="w-full border p-2 rounded text-sm" placeholder="タイトル（必須）" required>
+          <textarea id="boardContent" rows="4" maxlength="3000" class="w-full border p-2 rounded text-sm" placeholder="本文（任意）"></textarea>
+          <input type="file" id="boardFileInput" accept="image/*" class="text-xs text-gray-600 w-full">
+          <div class="preview-box" id="boardPreviewBox"><img id="boardPreviewImg" alt="プレビュー"><div class="preview-info" id="boardPreviewInfo"></div></div>
           <button type="submit" id="boardSubmitBtn" class="board-publish-btn">📢 掲示板に投稿する</button>
         </form>
       </div>
-      <div id="boardListContainer">
-        <p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 掲示板を読み込み中...</p>
-      </div>
+      <div id="boardListContainer"></div>
     </div>
   </div>
 
@@ -716,271 +537,118 @@
     const auth = getAuth(app);
     const provider = new GoogleAuthProvider();
 
-    setPersistence(auth, browserLocalPersistence).catch((err) => {
-      console.warn('永続化設定失敗:', err);
-    });
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    // ===== 曖昧検索ヘルパー =====
-    function normalizeFuzzyText(str) {
-      if (!str) return '';
-      return String(str)
-        .toLowerCase()
-        .normalize('NFKC')
-        .replace(/\s+/g, '');
-    }
-    function isSubsequenceMatch(queryStr, targetStr) {
-      if (!queryStr) return true;
-      let qi = 0;
-      for (let i = 0; i < targetStr.length && qi < queryStr.length; i++) {
-        if (targetStr[i] === queryStr[qi]) qi++;
-      }
-      return qi === queryStr.length;
-    }
-    function fuzzyMatch(queryRaw, ...fields) {
-      const q = normalizeFuzzyText(queryRaw);
-      if (!q) return true;
-      const combined = fields.map(f => normalizeFuzzyText(f)).join(' ');
-      if (combined.includes(q)) return true;
-      const tokens = q.split(/[\s,、。]+/).filter(Boolean);
-      if (tokens.length > 1 && tokens.every(t => combined.includes(t) || isSubsequenceMatch(t, combined))) {
-        return true;
-      }
-      return isSubsequenceMatch(q, combined);
-    }
-
-    // ===== AI「どんぐり」設定（厳格なオンデマンド読み込み＋エラー耐性） =====
+    const ROLE_ADMIN_EMAIL = "katou.noel114514@gmail.com";
+    const ROLE_OWNER_EMAIL = "18107@v.nakijin.ed.jp";
+    const ROLE_VIP_EMAILS = ["18104@v.nakijin.ed.jp", "setsu.setsuna1229@gmail.com", "roblox.2026.20th@gmail.com"];
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1550795111246336062/c-mghw5IuTGYVVsw-xJ5ahbIs-VhZV5d7TOsbq7HWeI6nP2Rr0U__8DHZueFyDt0CZvj";
     const DONGURI_API_KEY = "app-5C3UA9MQgqw0obGTTdJ9kSaz";
     const DONGURI_API_URL = "https://api.dify.ai/v1/chat-messages";
 
-    function detectDonguriLoadTargets(rawContent, parentPostId) {
-      const normalized = String(rawContent || '').normalize('NFKC');
-      const postNumbers = new Set();
+    const IMAGE_MAX_WIDTH = 1280;
+    const IMAGE_QUALITY = 0.75;
+    const IMAGE_MAX_BASE64_SIZE = 200 * 1024;
 
-      const patterns = [
-        /(?:^|[^\d])(\d{1,4})\s*番(?:さん|目|の)?/g,
-        /#(\d{1,4})\b/g,
-        />>\s*(\d{1,4})\b/g,
-        /(?:^|[^\d])(\d{1,4})\s*(?:レス|投稿)/g
-      ];
-      for (const re of patterns) {
-        let m;
-        while ((m = re.exec(normalized)) !== null) {
-          const num = parseInt(m[1], 10);
-          if (num > 0) postNumbers.add(num);
-        }
-      }
+    let currentUser = null, userRole = null, currentThreadKey = null, currentThreadOwnerUid = null, currentThreadAuthorEmail = '';
+    let postsUnsubscribe = null, threadsUnsubscribe = null, badgesUnsubscribe = null, bansUnsubscribe = null, deviceBansUnsubscribe = null;
+    let knownUsersUnsubscribe = null, pendingUnsubscribe = null, approvedUnsubscribe = null, selfApprovalUnsubscribe = null;
+    let siteStatusUnsubscribe = null, boardUnsubscribe = null, nicknamesUnsubscribe = null, badgeFeatureUnsubscribe = null;
+    let activeReplyParentId = null, allPostsCache = [], postNumberMap = new Map();
+    let customBadgesCache = {}, bansCache = {}, deviceBansCache = {}, knownUsersCache = {}, pendingCache = {}, approvedCache = {};
+    let siteStatusCache = { published: true, messageUrl: '', lockdown: false, alarm: false, alarmReason: '', alarmBy: '' };
+    let myFingerprint = null, nicknamesCache = {}, badgeFeaturePermissions = {}, boardCache = {};
+    let myBadgePublic = true, myEmailVisible = true, intentionalSignOut = false, initialAuthCheckDone = false;
+    let lockdownEnforcerInterval = null, readThreadsCache = {}, aiUnreadPostsCache = {}, allThreadsCache = [];
+    let unreadOnlyFilter = false, threadFuzzyQuery = '', postFuzzyQuery = '', boardFuzzyQuery = '';
+    let badgeEditingTarget = null, bannerTimer = null;
 
-      const asksThread = /(?:この\s*スレッド|スレッド\s*(?:全体|全部|について|の内容|のまとめ|どう思う)|スレ\s*(?:全体|について|どう思う)|全体\s*(?:について|どう思う))/.test(normalized);
-      const asksImage = /(?:この\s*画像|画像\s*(?:について|って|何|どう思う|見せて|説明)|添付\s*画像|写真\s*(?:について|どう思う))/.test(normalized);
-      const asksReferencedPost = /(?:この\s*投稿|その\s*投稿|さっきの|前の\s*(?:投稿|レス)|返信先)/.test(normalized);
+    const loginView = document.getElementById('loginView');
+    const mainView = document.getElementById('mainView');
+    const threadListView = document.getElementById('threadListView');
+    const threadDetailView = document.getElementById('threadDetailView');
+    const boardView = document.getElementById('boardView');
+    const backToListBtn = document.getElementById('backToListBtn');
+    const threadsContainer = document.getElementById('threadsContainer');
+    const postsContainer = document.getElementById('postsContainer');
+    const statusBanner = document.getElementById('statusBanner');
 
-      return {
-        postNumbers: Array.from(postNumbers),
-        asksThread,
-        asksImage,
-        asksReferencedPost: asksReferencedPost || Boolean(parentPostId)
-      };
+    function showBanner(msg, isError = true) {
+      statusBanner.textContent = msg;
+      statusBanner.className = (isError ? 'bg-red-600' : 'bg-green-600') + ' text-white show';
+      statusBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;text-align:center;padding:6px;font-size:12px;transform:translateY(0);';
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => { statusBanner.style.transform = 'translateY(-100%)'; }, 4500);
+    }
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+    function formatContent(str) {
+      if (!str) return '';
+      return escapeHtml(str).replace(/(https?:\/\/[^\s<]+)/g, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline break-all">${url}</a>`);
+    }
+    function normalizeFuzzyText(str) { return String(str || '').toLowerCase().normalize('NFKC').replace(/\s+/g, ''); }
+    function fuzzyMatch(queryRaw, ...fields) {
+      const q = normalizeFuzzyText(queryRaw);
+      if (!q) return true;
+      return fields.map(f => normalizeFuzzyText(f)).join(' ').includes(q);
     }
 
-    async function buildStrictDonguriContext(threadKey, excludePostId, parentPostId, rawContent) {
-      const targets = detectDonguriLoadTargets(rawContent, parentPostId);
-      const hasAnyTarget =
-        targets.postNumbers.length > 0 ||
-        targets.asksThread ||
-        targets.asksImage ||
-        targets.asksReferencedPost;
+    function roleFromEmail(email) {
+      if (email === ROLE_ADMIN_EMAIL) return 'admin';
+      if (email === ROLE_OWNER_EMAIL) return 'owner';
+      if (ROLE_VIP_EMAILS.includes(email)) return 'vip';
+      return null;
+    }
+    function isProtectedEmail(email) {
+      if (!email) return false;
+      const e = email.toLowerCase().trim();
+      return e === ROLE_ADMIN_EMAIL.toLowerCase() || e === ROLE_OWNER_EMAIL.toLowerCase();
+    }
+    function isProtectedUid(uid) {
+      const r = knownUsersCache[uid]?.role || roleFromEmail(approvedCache[uid]?.email);
+      return r === 'admin' || r === 'owner' || isProtectedEmail(knownUsersCache[uid]?.email) || isProtectedEmail(approvedCache[uid]?.email);
+    }
+    function isCurrentUserProtected() { return Boolean(currentUser && (userRole === 'admin' || userRole === 'owner' || isProtectedEmail(currentUser.email))); }
+    function hasBadgeFeature(uid, feat) { return Boolean(uid && feat && badgeFeaturePermissions[uid]?.[feat]); }
+    function canDo(feat) { return userRole === 'admin' || userRole === 'owner' || (userRole === 'vip' && (feat === 'canDeletePost' || feat === 'canDeleteThread')) || Boolean(currentUser?.uid && hasBadgeFeature(currentUser.uid, feat)); }
+    function canDelete() { return userRole === 'admin' || userRole === 'owner' || userRole === 'vip'; }
+    function canBackup() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBackup'); }
+    function canViewEmail() { return ((userRole === 'admin' || userRole === 'owner') || canDo('canViewEmail')) && myEmailVisible === true; }
+    function canManageBadge() { return (userRole === 'admin' || userRole === 'owner') || canDo('canManageBadge'); }
+    function canBan() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBan'); }
+    function canApprove() { return (userRole === 'admin' || userRole === 'owner') || canDo('canApprove'); }
+    function canPublish() { return (userRole === 'admin' || userRole === 'owner') || canDo('canPublish'); }
+    function canManageBoard() { return (userRole === 'admin' || userRole === 'owner') || Boolean(currentUser?.uid && hasBadgeFeature(currentUser.uid, 'canManageBoard')); }
+    function canLockdown() { return userRole === 'admin' || userRole === 'owner'; }
+    function canAlarm() { return userRole === 'admin' || userRole === 'owner'; }
 
-      if (!hasAnyTarget) {
-        return { contextText: '', warningNote: '' };
+    function emailToKey(email) {
+      if (!email) return '';
+      const lower = email.toLowerCase().trim();
+      let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
+      for (let i = 0; i < lower.length; i++) {
+        const c = lower.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= c; h2 = Math.imul(h2, 0x01000193);
       }
-
-      let tVal = null;
-      let postsObj = {};
-      let readFailed = false;
-
-      // まずキャッシュから安全に取得し、必要なら DB から取得（失敗してもエラー表示で止めない）
-      const cachedThread = allThreadsCache.find(t => t.key === threadKey);
-      if (cachedThread) {
-        tVal = cachedThread;
-        postsObj = cachedThread.posts || {};
-      }
-      if (currentThreadKey === threadKey && allPostsCache.length > 0) {
-        const mapObj = {};
-        allPostsCache.forEach(p => { if (p && p.key) mapObj[p.key] = p; });
-        postsObj = { ...postsObj, ...mapObj };
-      }
-
-      try {
-        const threadSnap = await get(ref(db, `threads/${threadKey}`));
-        if (threadSnap.exists()) {
-          tVal = threadSnap.val() || tVal || {};
-          postsObj = tVal.posts || postsObj;
-        }
-      } catch (e) {
-        console.warn('スレッド再取得フォールバック:', e.message);
-        readFailed = true;
-      }
-
-      if (!tVal && Object.keys(postsObj).length === 0) {
-        return {
-          contextText: '',
-          warningNote: readFailed ? '（スレッドの一部は権限/通信都合で参照できませんでした）' : ''
-        };
-      }
-
-      const postsList = Object.entries(postsObj)
-        .filter(([k]) => k !== excludePostId)
-        .map(([k, p]) => ({ key: k, ...(p || {}) }))
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-      const numToPost = new Map();
-      const keyToNum = new Map();
-      postsList.forEach((p, idx) => {
-        const num = idx + 1;
-        numToPost.set(num, p);
-        keyToNum.set(p.key, num);
-      });
-
-      const sections = [];
-
-      if (targets.asksThread) {
-        const title = (tVal && tVal.title) || '（無題）';
-        const lines = postsList.slice(-20).map((p) => {
-          const num = keyToNum.get(p.key) || '?';
-          const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
-          const body = (p.content || '').replace(/\s+/g, ' ').slice(0, 220);
-          return `#${num} ${author}: ${body}`;
-        });
-        sections.push(`【スレッド概要】${title}\n${lines.length > 0 ? lines.join('\n') : '（書き込みなし）'}`);
-      }
-
-      if (targets.postNumbers.length > 0) {
-        const numLines = targets.postNumbers.map((num) => {
-          const p = numToPost.get(num);
-          if (!p) return `#${num}: （該当する投稿が見つかりません）`;
-          const author = p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん');
-          const imgNote = (targets.asksImage && p.file && p.file.dataUrl) ? ' [画像添付あり]' : '';
-          return `#${num} ${author}${imgNote}: ${(p.content || '').replace(/\s+/g, ' ').slice(0, 400)}`;
-        });
-        sections.push(`【指定された番号の投稿】\n${numLines.join('\n')}`);
-      }
-
-      if (targets.asksReferencedPost && parentPostId && postsObj[parentPostId]) {
-        const parentPost = postsObj[parentPostId];
-        const pNum = keyToNum.get(parentPostId) || '?';
-        sections.push(`【返信先の投稿 #${pNum}】${(parentPost.content || '').replace(/\s+/g, ' ').slice(0, 400)}`);
-      }
-
-      if (targets.asksImage) {
-        for (let i = postsList.length - 1; i >= 0; i--) {
-          const p = postsList[i];
-          if (p.file && p.file.dataUrl) {
-            const pNum = keyToNum.get(p.key) || '?';
-            sections.push(`【直近の画像付き投稿 #${pNum}】${(p.content || '（テキストなし）').replace(/\s+/g, ' ').slice(0, 300)}`);
-            break;
-          }
-        }
-      }
-
-      return {
-        contextText: sections.join('\n\n'),
-        warningNote: readFailed ? '（一部データはキャッシュから参照しました）' : ''
-      };
+      return 'em_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+    function generateFingerprint() {
+      const raw = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height, new Date().getTimezoneOffset()].join('|');
+      let h1 = 0x811c9dc5;
+      for (let i = 0; i < raw.length; i++) { h1 ^= raw.charCodeAt(i); h1 = Math.imul(h1, 0x01000193); }
+      return 'fp_' + (h1 >>> 0).toString(16).padStart(8, '0');
     }
 
-    async function askDonguriAndReply(threadKey, userPostId, rawContent, parentPostIdForContext = null) {
-      if (!threadKey || !userPostId || !rawContent) return;
-      if (!/[@＠]どんぐり/.test(rawContent)) return;
+    function readStorageKey(email) { return 'readThreads_' + (email || 'anonymous'); }
+    function loadReadThreads(email) { try { return JSON.parse(localStorage.getItem(readStorageKey(email)) || '{}') || {}; } catch (e) { return {}; } }
+    function saveReadThreads(email, obj) { try { localStorage.setItem(readStorageKey(email), JSON.stringify(obj || {})); } catch (e) {} }
+    function aiUnreadStorageKey(email) { return 'aiUnreadPosts_' + (email || 'anonymous'); }
+    function loadAiUnreadPosts(email) { try { return JSON.parse(localStorage.getItem(aiUnreadStorageKey(email)) || '{}') || {}; } catch (e) { return {}; } }
+    function saveAiUnreadPosts(email, obj) { try { localStorage.setItem(aiUnreadStorageKey(email), JSON.stringify(obj || {})); } catch (e) {} }
 
-      const cleanedQuery = rawContent.replace(/[@＠]どんぐり/g, '').trim() || 'こんにちは';
-      showBanner('🌰 どんぐりが返信を考えています...', false);
-
-      try {
-        const targetContext = await buildStrictDonguriContext(
-          threadKey,
-          userPostId,
-          parentPostIdForContext,
-          rawContent
-        );
-
-        const hasContext = Boolean(targetContext.contextText);
-        const queryToSend = hasContext
-          ? `以下の指定された対象のみを参照して答えてください。関係ない投稿やスレッド全体は推測しないでください。\n\n${targetContext.contextText}\n\n【質問】\n${cleanedQuery}`
-          : cleanedQuery;
-
-        const res = await fetch(DONGURI_API_URL, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${DONGURI_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            inputs: hasContext ? { target_context: targetContext.contextText } : {},
-            query: queryToSend,
-            response_mode: 'blocking',
-            user: (currentUser && currentUser.uid) ? currentUser.uid : '69ch_user'
-          })
-        });
-
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const data = await res.json();
-        const rawAnswer = (data && data.answer ? data.answer.trim() : '') || '（返答を取得できませんでした）';
-        // 「スレッドを読み込めませんでした」等の誤案内文言が出た場合でも、参照できた範囲で自然に返す
-        const answer = targetContext.warningNote
-          ? `${rawAnswer}\n\n${targetContext.warningNote}`
-          : rawAnswer;
-
-        const now = Date.now();
-        const postsRef = ref(db, `threads/${threadKey}/posts`);
-        const aiPostRef = push(postsRef);
-        // 必ずユーザーの投稿(userPostId)の直下（parentId: userPostId）に返信し、先頭へ飛ばないようタイムスタンプも後続にする
-        await set(aiPostRef, {
-          author: 'どんぐり',
-          content: answer,
-          createdAt: now,
-          authorEmail: 'ai-donguri@system.local',
-          authorUid: 'ai_donguri_bot',
-          authorRole: 'ai',
-          badgeVisible: true,
-          parentId: userPostId,
-          file: null
-        });
-
-        // スレッドの最終更新時刻も更新して「新規メッセージ」として確実に検知させる
-        try {
-          await update(ref(db, `threads/${threadKey}`), { lastActivityAt: now });
-        } catch (e) {}
-
-        // AI返信を「未読の新規メッセージ」として記録
-        markAiReplyUnread(threadKey, aiPostRef.key);
-
-        showBanner('🌰 どんぐりから新規メッセージが届きました！', false);
-      } catch (err) {
-        console.error('どんぐりAI返信エラー:', err);
-        showBanner('🌰 どんぐりの返信に失敗しました: ' + (err.message || '不明なエラー'), true);
-      }
-    }
-
-    // ===== AI返信の「新規メッセージ」管理 =====
-    let aiUnreadPostsCache = {}; // { [threadKey]: { [postKey]: true } }
-    function aiUnreadStorageKey(email) {
-      return 'aiUnreadPosts_' + (email || 'anonymous');
-    }
-    function loadAiUnreadPosts(email) {
-      try {
-        const raw = localStorage.getItem(aiUnreadStorageKey(email));
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
-    }
-    function saveAiUnreadPosts(email, obj) {
-      try {
-        localStorage.setItem(aiUnreadStorageKey(email), JSON.stringify(obj || {}));
-      } catch (e) {}
-    }
     function markAiReplyUnread(threadKey, postKey) {
       if (!threadKey || !postKey) return;
       if (!aiUnreadPostsCache[threadKey]) aiUnreadPostsCache[threadKey] = {};
@@ -997,183 +665,14 @@
       updateUnreadCountLabel();
     }
     function getThreadAiUnreadCount(thread) {
-      if (!thread || !thread.key) return 0;
+      if (!thread?.key) return 0;
       const marked = aiUnreadPostsCache[thread.key] || {};
-      const posts = thread.posts || {};
       const lastRead = readThreadsCache[thread.key] || 0;
       let count = 0;
-      Object.entries(posts).forEach(([k, p]) => {
-        if (!p || p.authorRole !== 'ai') return;
-        if (marked[k] || (p.createdAt || 0) > lastRead) count++;
+      Object.entries(thread.posts || {}).forEach(([k, p]) => {
+        if (p?.authorRole === 'ai' && (marked[k] || (p.createdAt || 0) > lastRead)) count++;
       });
       return count;
-    }
-
-    const ROLE_ADMIN_EMAIL = "katou.noel114514@gmail.com";
-    const ROLE_OWNER_EMAIL = "18107@v.nakijin.ed.jp";
-    const ROLE_VIP_EMAILS = [
-      "18104@v.nakijin.ed.jp",
-      "setsu.setsuna1229@gmail.com",
-      "roblox.2026.20th@gmail.com"
-    ];
-
-    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1550795111246336062/c-mghw5IuTGYVVsw-xJ5ahbIs-VhZV5d7TOsbq7HWeI6nP2Rr0U__8DHZueFyDt0CZvj";
-
-    async function sendDiscordApprovalNotification(email, displayName, uid, fingerprint) {
-      if (!DISCORD_WEBHOOK_URL) return;
-      try {
-        const payload = {
-          username: "シクナイちゃんねる 承認Bot",
-          embeds: [{
-            title: "🔔 新しい承認待ちユーザー",
-            color: 0xb45309,
-            fields: [
-              { name: "📧 メール", value: email || "（不明）", inline: false },
-              { name: "👤 表示名", value: displayName || "（なし）", inline: true },
-              { name: "🆔 UID", value: uid ? `\`${uid}\`` : "（不明）", inline: false },
-              { name: "🖥️ フィンガープリント", value: fingerprint ? `\`${fingerprint}\`` : "（なし）", inline: false },
-              { name: "🕐 申請日時", value: new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }), inline: false }
-            ],
-            footer: { text: "シクナイちゃんねる 管理パネル" },
-            timestamp: new Date().toISOString()
-          }]
-        };
-        await fetch(DISCORD_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn("Discord承認通知送信失敗:", err.message);
-      }
-    }
-
-    async function sendDiscordAdminActionNotification(action, targetEmail, byEmail) {
-      if (!DISCORD_WEBHOOK_URL) return;
-      try {
-        const color = action === "承認" ? 0x16a34a : 0xdc2626;
-        const emoji = action === "承認" ? "✅" : "🚫";
-        const payload = {
-          username: "シクナイちゃんねる 承認Bot",
-          embeds: [{
-            title: `${emoji} ユーザー${action}`,
-            color,
-            fields: [
-              { name: "📧 対象メール", value: targetEmail || "（不明）", inline: false },
-              { name: "👮 実行者", value: byEmail || "（不明）", inline: false },
-              { name: "🕐 日時", value: new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }), inline: false }
-            ],
-            timestamp: new Date().toISOString()
-          }]
-        };
-        await fetch(DISCORD_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn(`Discord${action}通知送信失敗:`, err.message);
-      }
-    }
-
-    async function sendDiscordAlarmNotification(reason, byEmail) {
-      if (!DISCORD_WEBHOOK_URL) return;
-      try {
-        const payload = {
-          username: "シクナイちゃんねる 警報Bot",
-          embeds: [{
-            title: "🚨 手動警報が発令されました",
-            color: 0xdc2626,
-            fields: [
-              { name: "📢 発令理由", value: reason || "（理由なし）", inline: false },
-              { name: "👮 発令者", value: byEmail || "（不明）", inline: false },
-              { name: "🕐 発令日時", value: new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }), inline: false }
-            ],
-            footer: { text: "シクナイちゃんねる 手動警報" },
-            timestamp: new Date().toISOString()
-          }]
-        };
-        await fetch(DISCORD_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn("Discord手動警報通知送信失敗:", err.message);
-      }
-    }
-
-    const IMAGE_MAX_WIDTH = 1280;
-    const IMAGE_QUALITY = 0.75;
-    const IMAGE_MAX_BASE64_SIZE = 200 * 1024;
-
-    let currentUser = null;
-    let userRole = null;
-    let currentThreadKey = null;
-    let currentThreadOwnerUid = null;
-    let postsUnsubscribe = null;
-    let threadsUnsubscribe = null;
-    let badgesUnsubscribe = null;
-    let bansUnsubscribe = null;
-    let deviceBansUnsubscribe = null;
-    let knownUsersUnsubscribe = null;
-    let pendingUnsubscribe = null;
-    let approvedUnsubscribe = null;
-    let selfApprovalUnsubscribe = null;
-    let siteStatusUnsubscribe = null;
-    let boardUnsubscribe = null;
-    let nicknamesUnsubscribe = null;
-
-    let activeReplyParentId = null;
-    let allPostsCache = [];
-    let postNumberMap = new Map();
-
-    let customBadgesCache = {};
-    let bansCache = {};
-    let deviceBansCache = {};
-    let knownUsersCache = {};
-    let pendingCache = {};
-    let approvedCache = {};
-    let siteStatusCache = { published: true, messageUrl: '', lockdown: false, alarm: false, alarmReason: '', alarmBy: '' };
-    let myFingerprint = null;
-    let nicknamesCache = {};
-
-    let badgeEditingTarget = null;
-    let badgeEditingBadgeId = null;
-
-    let myBadgePublic = true;
-    let myEmailVisible = true;
-
-    let intentionalSignOut = false;
-    let initialAuthCheckDone = false;
-
-    let boardCache = {};
-    let badgeFeaturePermissions = {};
-    let lockdownEnforcerInterval = null;
-
-    let readThreadsCache = {};
-    let allThreadsCache = [];
-    let unreadOnlyFilter = false;
-    let threadFuzzyQuery = '';
-    let postFuzzyQuery = '';
-    let boardFuzzyQuery = '';
-
-    function readStorageKey(email) {
-      return 'readThreads_' + (email || 'anonymous');
-    }
-    function loadReadThreads(email) {
-      try {
-        const raw = localStorage.getItem(readStorageKey(email));
-        const parsed = raw ? JSON.parse(raw) : {};
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch (e) {
-        return {};
-      }
-    }
-    function saveReadThreads(email, obj) {
-      try {
-        localStorage.setItem(readStorageKey(email), JSON.stringify(obj || {}));
-      } catch (e) {}
     }
     function markThreadAsRead(threadKey) {
       if (!threadKey) return;
@@ -1184,275 +683,88 @@
       updateUnreadCountLabel();
     }
     function isThreadUnread(thread) {
-      if (!thread || !thread.key) return false;
+      if (!thread?.key) return false;
       if (getThreadAiUnreadCount(thread) > 0) return true;
       const lastRead = readThreadsCache[thread.key];
       if (!lastRead) return true;
-      const lastActivity = thread.lastActivityAt || thread.createdAt || 0;
-      return lastActivity > lastRead;
+      return (thread.lastActivityAt || thread.createdAt || 0) > lastRead;
     }
     function getUnreadPostCount(thread) {
-      if (!thread || !thread.posts) return 0;
-      const lastRead = readThreadsCache[thread.key];
+      if (!thread?.posts) return 0;
+      const lastRead = readThreadsCache[thread.key] || 0;
       let cnt = 0;
       Object.values(thread.posts).forEach(p => {
-        if (!p) return;
-        if (p.authorUid === (currentUser && currentUser.uid)) return;
-        if (!lastRead || (p.createdAt || 0) > lastRead) cnt++;
+        if (p && p.authorUid !== currentUser?.uid && (p.createdAt || 0) > lastRead) cnt++;
       });
       return cnt;
     }
     function updateUnreadCountLabel() {
       const label = document.getElementById('unreadCountLabel');
-      if (!label) return;
-      const unreadCount = allThreadsCache.filter(t => isThreadUnread(t)).length;
-      if (unreadCount > 0) {
-        label.textContent = unreadCount;
-        label.classList.remove('hidden');
-      } else {
-        label.classList.add('hidden');
-      }
-    }
-
-    const loginView = document.getElementById('loginView');
-    const mainView = document.getElementById('mainView');
-    const threadListView = document.getElementById('threadListView');
-    const threadDetailView = document.getElementById('threadDetailView');
-    const boardView = document.getElementById('boardView');
-    const backToListBtn = document.getElementById('backToListBtn');
-    const threadsContainer = document.getElementById('threadsContainer');
-    const postsContainer = document.getElementById('postsContainer');
-    const connDot = document.getElementById('connDot');
-    const connText = document.getElementById('connText');
-    const statusBanner = document.getElementById('statusBanner');
-    const roleBadgeContainer = document.getElementById('roleBadgeContainer');
-    const userEmailSpan = document.getElementById('userEmail');
-    const adminControls = document.getElementById('adminControls');
-    const badgeToggleWrap = document.getElementById('badgeToggleWrap');
-    const badgeToggle = document.getElementById('badgeToggle');
-    const emailToggleWrap = document.getElementById('emailToggleWrap');
-    const emailToggle = document.getElementById('emailToggle');
-    const banOverlay = document.getElementById('banOverlay');
-    const banOverlayMsg = document.getElementById('banOverlayMsg');
-    const banOverlaySub = document.getElementById('banOverlaySub');
-    const banOverlayActions = document.getElementById('banOverlayActions');
-    const bootOverlay = document.getElementById('bootOverlay');
-    const unpublishedOverlay = document.getElementById('unpublishedOverlay');
-    const unpublishedSub = document.getElementById('unpublishedSub');
-    const unpGoBtn = document.getElementById('unpGoBtn');
-    const alarmToast = document.getElementById('alarmToast');
-    const alarmToastReason = document.getElementById('alarmToastReason');
-    const alarmToastIssuer = document.getElementById('alarmToastIssuer');
-    let bannerTimer = null;
-
-    function canDelete() { return userRole === 'admin' || userRole === 'owner' || userRole === 'vip'; }
-    function canBackup() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBackup'); }
-    function canViewEmail() { return canToggleEmailVisibility() && myEmailVisible === true; }
-    function canToggleEmailVisibility() { return (userRole === 'admin' || userRole === 'owner') || canDo('canViewEmail'); }
-    function canManageBadge() { return (userRole === 'admin' || userRole === 'owner') || canDo('canManageBadge'); }
-    function canBan() { return (userRole === 'admin' || userRole === 'owner') || canDo('canBan'); }
-    function canApprove() { return (userRole === 'admin' || userRole === 'owner') || canDo('canApprove'); }
-    function canPublish() { return (userRole === 'admin' || userRole === 'owner') || canDo('canPublish'); }
-    function canManageBoard() {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      return Boolean(currentUser && currentUser.uid && hasBadgeFeature(currentUser.uid, 'canManageBoard'));
-    }
-    function canSetNickname() { return userRole === 'admin' || userRole === 'owner'; }
-    function canLockdown() { return userRole === 'admin' || userRole === 'owner'; }
-    function canAlarm() { return userRole === 'admin' || userRole === 'owner'; }
-    function hasBadgeFeature(uid, feature) {
-      return Boolean(uid && feature && badgeFeaturePermissions[uid] && badgeFeaturePermissions[uid][feature]);
-    }
-    function canDo(feature) {
-      if (userRole === 'admin' || userRole === 'owner') return true;
-      if (userRole === 'vip' && (feature === 'canDeletePost' || feature === 'canDeleteThread')) return true;
-      return Boolean(currentUser && currentUser.uid && hasBadgeFeature(currentUser.uid, feature));
-    }
-
-    function isProtectedEmail(email) {
-      if (!email) return false;
-      const e = email.toLowerCase().trim();
-      return e === ROLE_ADMIN_EMAIL.toLowerCase() || e === ROLE_OWNER_EMAIL.toLowerCase();
-    }
-    function getRoleByUid(uid) {
-      if (knownUsersCache[uid] && knownUsersCache[uid].role) return knownUsersCache[uid].role;
-      if (approvedCache[uid] && approvedCache[uid].email) return roleFromEmail(approvedCache[uid].email);
-      return null;
-    }
-    function isProtectedUid(uid) {
-      if (!uid) return false;
-      const r = getRoleByUid(uid);
-      if (r === 'admin' || r === 'owner') return true;
-      return isProtectedEmail(knownUsersCache[uid]?.email) || isProtectedEmail(approvedCache[uid]?.email);
-    }
-    function isCurrentUserProtected() {
-      if (!currentUser) return false;
-      return userRole === 'admin' || userRole === 'owner' || isProtectedEmail(currentUser.email);
-    }
-
-    function generateFingerprint() {
-      const raw = [
-        navigator.userAgent, navigator.language, (navigator.languages || []).join(','),
-        screen.width + 'x' + screen.height, screen.colorDepth, new Date().getTimezoneOffset(),
-        navigator.platform || '', navigator.hardwareConcurrency || '', navigator.deviceMemory || '',
-        navigator.maxTouchPoints || 0
-      ].join('|');
-      let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
-      for (let i = 0; i < raw.length; i++) {
-        const c = raw.charCodeAt(i);
-        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
-        h2 ^= c; h2 = Math.imul(h2, 0x01000193);
-      }
-      return 'fp_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-    }
-
-    function emailToKey(email) {
-      if (!email) return '';
-      const lower = email.toLowerCase().trim();
-      let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
-      for (let i = 0; i < lower.length; i++) {
-        const c = lower.charCodeAt(i);
-        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
-        h2 ^= c; h2 = Math.imul(h2, 0x01000193);
-        h2 ^= (h2 >>> 13); h2 = Math.imul(h2, 0x5bd1e995);
-      }
-      h1 ^= lower.length; h1 = Math.imul(h1, 0x01000193);
-      h2 ^= lower.length; h2 = Math.imul(h2, 0x5bd1e995);
-      return 'em_' + (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-    }
-
-    function badgeStorageKey(email) { return 'badgeVisible_' + (email || 'anonymous'); }
-    function loadBadgeVisibility(email) {
-      const v = localStorage.getItem(badgeStorageKey(email));
-      return v === null ? true : v === 'true';
-    }
-    function saveBadgeVisibility(email, visible) { localStorage.setItem(badgeStorageKey(email), visible ? 'true' : 'false'); }
-
-    function emailStorageKey(email) { return 'emailVisible_' + (email || 'anonymous'); }
-    function loadEmailVisibility(email) {
-      const v = localStorage.getItem(emailStorageKey(email));
-      return v === null ? true : v === 'true';
-    }
-    function saveEmailVisibility(email, visible) { localStorage.setItem(emailStorageKey(email), visible ? 'true' : 'false'); }
-
-    function renderRoleBadge(role) {
-      roleBadgeContainer.innerHTML = '';
-      if (role === 'admin') roleBadgeContainer.innerHTML = '<span class="admin-badge">管理者</span>';
-      else if (role === 'owner') roleBadgeContainer.innerHTML = '<span class="owner-badge">࿉</span>';
-      else if (role === 'vip') roleBadgeContainer.innerHTML = '<span class="vip-badge">VIP</span>';
+      const n = allThreadsCache.filter(isThreadUnread).length;
+      label.textContent = n;
+      label.classList.toggle('hidden', n === 0);
     }
 
     function setConnection(online) {
-      connDot.className = online ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-red-500';
-      connText.textContent = online ? 'オンライン（リアルタイム同期中）' : 'オフライン';
-    }
-    function showBanner(msg, isError = true) {
-      statusBanner.textContent = msg;
-      statusBanner.className = (isError ? 'bg-red-600' : 'bg-green-600') + ' text-white show';
-      statusBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;text-align:center;padding:6px;font-size:12px;transform:translateY(0);';
-      clearTimeout(bannerTimer);
-      bannerTimer = setTimeout(() => { statusBanner.style.transform = 'translateY(-100%)'; }, 4000);
+      document.getElementById('connDot').className = online ? 'inline-block w-2 h-2 rounded-full bg-green-500' : 'inline-block w-2 h-2 rounded-full bg-red-500';
+      document.getElementById('connText').textContent = online ? 'オンライン（リアルタイム同期中）' : 'オフライン';
     }
     window.addEventListener('online', () => setConnection(true));
     window.addEventListener('offline', () => setConnection(false));
 
-    function formatContent(str) {
-      if (!str) return '';
-      const escaped = escapeHtml(str);
-      return escaped.replace(/(https?:\/\/[^\s<]+)/g, (url) =>
-        `<a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline break-all">${url}</a>`);
-    }
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
     function showMainView() { loginView.classList.add('hidden'); mainView.classList.remove('hidden'); }
     function showLoginView() { loginView.classList.remove('hidden'); mainView.classList.add('hidden'); }
-    function hideBootOverlay() { bootOverlay.classList.add('hidden'); }
+    function hideBootOverlay() { document.getElementById('bootOverlay').classList.add('hidden'); }
 
-    function forceExit(msg, sub, showSwitchButton) {
-      banOverlayMsg.textContent = msg || 'アクセスが拒否されました';
-      banOverlaySub.innerHTML = sub || '';
-      banOverlayActions.style.display = showSwitchButton ? 'flex' : 'none';
-      banOverlay.classList.add('show');
+    function forceExit(msg, sub, showSwitch) {
+      document.getElementById('banOverlayMsg').textContent = msg;
+      document.getElementById('banOverlaySub').innerHTML = sub;
+      document.getElementById('banOverlayActions').style.display = showSwitch ? 'flex' : 'none';
+      document.getElementById('banOverlay').classList.add('show');
       document.body.style.background = '#000';
     }
-    function executeBan() { forceExit('アクセスが拒否されました', 'このアカウントはBANされています。<br>別のGoogleアカウントでログインしてください。', true); }
-    function executePending() { forceExit('承認待ちです', '管理者または主による承認をお待ちください。<br>承認されたら、またサイトを開いてください。', true); }
+    function executeBan() { forceExit('アクセスが拒否されました', 'このアカウントはBANされています。', true); }
+    function executePending() { forceExit('承認待ちです', '管理者または主による承認をお待ちください。', true); }
     function executeLockdown() {
-      banOverlayMsg.textContent = '緊急ロックダウン中';
-      banOverlaySub.innerHTML = '現在このサイトは緊急ロックダウン中です。<br>管理者または主による解除をお待ちください。';
-      banOverlayActions.style.display = 'none';
-      banOverlay.classList.add('show');
-      document.body.style.background = '#000';
+      forceExit('緊急ロックダウン中', '現在このサイトは緊急ロックダウン中です。', false);
       if (lockdownEnforcerInterval) clearInterval(lockdownEnforcerInterval);
       lockdownEnforcerInterval = setInterval(() => {
-        if (!siteStatusCache || siteStatusCache.lockdown !== true) {
-          clearInterval(lockdownEnforcerInterval);
-          lockdownEnforcerInterval = null;
-          return;
-        }
-        banOverlay.classList.add('show');
-        document.body.style.background = '#000';
+        if (siteStatusCache?.lockdown !== true) { clearInterval(lockdownEnforcerInterval); lockdownEnforcerInterval = null; return; }
+        document.getElementById('banOverlay').classList.add('show');
       }, 500);
     }
-    function stopLockdownEnforcer() {
-      if (lockdownEnforcerInterval) { clearInterval(lockdownEnforcerInterval); lockdownEnforcerInterval = null; }
-    }
     function checkAndApplyLockdown() {
-      if (isCurrentUserProtected()) { stopLockdownEnforcer(); return false; }
-      if (siteStatusCache && siteStatusCache.lockdown === true) { executeLockdown(); return true; }
+      if (isCurrentUserProtected()) return false;
+      if (siteStatusCache?.lockdown === true) { executeLockdown(); return true; }
       return false;
     }
-    function showAlarmToast() {
-      if (!siteStatusCache || siteStatusCache.alarm !== true) { alarmToast.classList.remove('show'); return; }
-      alarmToastReason.textContent = siteStatusCache.alarmReason || '緊急対応';
-      alarmToastIssuer.textContent = siteStatusCache.alarmBy || '管理者';
-      alarmToast.classList.add('show');
-    }
-    function hideAlarmToast() { alarmToast.classList.remove('show'); }
     function checkAndApplyAlarm() {
-      if (isCurrentUserProtected()) { hideAlarmToast(); return false; }
-      if (siteStatusCache && siteStatusCache.alarm === true) { showAlarmToast(); return true; }
-      hideAlarmToast();
-      return false;
+      const toast = document.getElementById('alarmToast');
+      if (isCurrentUserProtected() || siteStatusCache?.alarm !== true) { toast.classList.remove('show'); return false; }
+      document.getElementById('alarmToastReason').textContent = siteStatusCache.alarmReason || '緊急対応';
+      document.getElementById('alarmToastIssuer').textContent = siteStatusCache.alarmBy || '管理者';
+      toast.classList.add('show');
+      return true;
     }
     function showUnpublishedOverlay() {
-      if (!siteStatusCache || siteStatusCache.published !== false) { unpublishedOverlay.classList.remove('show'); return; }
-      const msgUrl = siteStatusCache.messageUrl || '';
-      unpublishedSub.innerHTML = '現在メンテナンス中です。<br>もうしばらくお待ちください。';
-      if (msgUrl) { unpGoBtn.dataset.url = msgUrl; unpGoBtn.style.display = ''; }
-      else { unpGoBtn.dataset.url = ''; unpGoBtn.style.display = 'none'; }
-      unpublishedOverlay.classList.add('show');
+      const ov = document.getElementById('unpublishedOverlay');
+      if (siteStatusCache?.published !== false) { ov.classList.remove('show'); return; }
+      const btn = document.getElementById('unpGoBtn');
+      btn.dataset.url = siteStatusCache.messageUrl || '';
+      btn.style.display = siteStatusCache.messageUrl ? '' : 'none';
+      ov.classList.add('show');
     }
-    function hideUnpublishedOverlay() { unpublishedOverlay.classList.remove('show'); }
-    unpGoBtn.addEventListener('click', () => {
-      const url = unpGoBtn.dataset.url;
-      if (url) { try { window.location.href = url; } catch (e) {} }
-    });
+    function hideUnpublishedOverlay() { document.getElementById('unpublishedOverlay').classList.remove('show'); }
+    document.getElementById('unpGoBtn').addEventListener('click', () => { if (document.getElementById('unpGoBtn').dataset.url) window.location.href = document.getElementById('unpGoBtn').dataset.url; });
 
     function checkSelfBan() {
       if (!currentUser || isCurrentUserProtected()) return false;
-      const myUid = currentUser.uid;
       const myEmail = (currentUser.email || '').toLowerCase().trim();
       const myEmailKey = emailToKey(currentUser.email);
-      if (bansCache?.[myUid] && (!bansCache[myUid].email || bansCache[myUid].email.toLowerCase().trim() === myEmail)) { executeBan(); return true; }
+      if (bansCache?.[currentUser.uid] && (!bansCache[currentUser.uid].email || bansCache[currentUser.uid].email.toLowerCase().trim() === myEmail)) { executeBan(); return true; }
       if (myEmailKey && bansCache?.[myEmailKey] && (!bansCache[myEmailKey].email || bansCache[myEmailKey].email.toLowerCase().trim() === myEmail)) { executeBan(); return true; }
       if (myFingerprint && deviceBansCache?.[myFingerprint] && deviceBansCache[myFingerprint].bannedBy !== 'SYSTEM_DEVICE_LINK') { executeBan(); return true; }
       return false;
-    }
-    async function checkAndApplyDeviceBan(user, currentFingerprint) {
-      if (!user || !currentFingerprint || isProtectedEmail(user.email)) return false;
-      const myEmailKey = emailToKey(user.email);
-      if (!bansCache?.[user.uid] && !(myEmailKey && bansCache?.[myEmailKey])) return false;
-      try { return (await get(ref(db, `deviceBans/${currentFingerprint}`))).exists(); } catch (e) { return false; }
-    }
-    function checkSelfApproval() {
-      if (!currentUser) return false;
-      if (userRole === 'admin' || userRole === 'owner' || userRole === 'vip') return true;
-      return Boolean(approvedCache[currentUser.uid]);
     }
 
     function fileToBase64Image(file) {
@@ -1460,19 +772,16 @@
         if (!file) { resolve(null); return; }
         if (!file.type.startsWith('image/')) { reject(new Error('画像ファイルを選択してください')); return; }
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
         reader.onload = (e) => {
           const img = new Image();
-          img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
           img.onload = () => {
             let { width, height } = img;
             if (width > IMAGE_MAX_WIDTH) { height = Math.round(height * (IMAGE_MAX_WIDTH / width)); width = IMAGE_MAX_WIDTH; }
             const canvas = document.createElement('canvas');
             canvas.width = width; canvas.height = height;
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            let quality = IMAGE_QUALITY;
-            let dataUrl = canvas.toDataURL('image/jpeg', quality);
-            while (dataUrl.length > IMAGE_MAX_BASE64_SIZE && quality > 0.3) { quality -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', quality); }
+            let q = IMAGE_QUALITY, dataUrl = canvas.toDataURL('image/jpeg', q);
+            while (dataUrl.length > IMAGE_MAX_BASE64_SIZE && q > 0.3) { q -= 0.1; dataUrl = canvas.toDataURL('image/jpeg', q); }
             if (dataUrl.length > IMAGE_MAX_BASE64_SIZE) { reject(new Error('画像が大きすぎます。')); return; }
             resolve({ dataUrl, name: file.name, type: 'image/jpeg', width, height, size: dataUrl.length });
           };
@@ -1481,341 +790,147 @@
         reader.readAsDataURL(file);
       });
     }
-    function buildFileHtml(file) {
-      if (!file || !file.dataUrl) return '';
-      return `<div class="post-file"><a href="${file.dataUrl}" target="_blank" rel="noopener noreferrer"><img src="${file.dataUrl}" alt="${escapeHtml(file.name || '添付画像')}" loading="lazy"></a><a href="${file.dataUrl}" download="${escapeHtml(file.name || '添付画像')}">📎 ${escapeHtml(file.name || '添付画像')}（${formatSize(file.size)}）</a></div>`;
-    }
     function formatSize(bytes) {
       if (!bytes) return '';
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
       return (bytes / 1024 / 1024).toFixed(2) + ' MB';
     }
+    function buildFileHtml(file) {
+      if (!file?.dataUrl) return '';
+      return `<div class="post-file"><a href="${file.dataUrl}" target="_blank" rel="noopener noreferrer"><img src="${file.dataUrl}" alt="${escapeHtml(file.name || '添付画像')}" loading="lazy"></a><a href="${file.dataUrl}" download="${escapeHtml(file.name || '添付画像')}">📎 ${escapeHtml(file.name || '添付画像')}（${formatSize(file.size)}）</a></div>`;
+    }
     async function updatePreview(fileInput, boxId, imgId, infoId) {
       const file = fileInput.files[0];
       const box = document.getElementById(boxId);
-      const img = document.getElementById(imgId);
-      const info = document.getElementById(infoId);
-      if (!file) { box.classList.remove('show'); img.src = ''; info.textContent = ''; return null; }
+      if (!file) { box.classList.remove('show'); return; }
       try {
-        const result = await fileToBase64Image(file);
-        img.src = result.dataUrl;
-        info.textContent = `${file.name}（${result.width}×${result.height}, ${formatSize(result.size)}）`;
+        const res = await fileToBase64Image(file);
+        document.getElementById(imgId).src = res.dataUrl;
+        document.getElementById(infoId).textContent = `${file.name}（${res.width}×${res.height}, ${formatSize(res.size)}）`;
         box.classList.add('show');
-        return result;
+      } catch (err) { showBanner(err.message, true); fileInput.value = ''; box.classList.remove('show'); }
+    }
+
+    // ===== AI「どんぐり」（オンデマンド読み込み＋エラー耐性） =====
+    function detectDonguriLoadTargets(rawContent, parentPostId) {
+      const normalized = String(rawContent || '').normalize('NFKC');
+      const postNumbers = new Set();
+      for (const re of [/(?:^|[^\d])(\d{1,4})\s*番(?:さん|目|の)?/g, /#(\d{1,4})\b/g, />>\s*(\d{1,4})\b/g]) {
+        let m;
+        while ((m = re.exec(normalized)) !== null) {
+          const n = parseInt(m[1], 10);
+          if (n > 0) postNumbers.add(n);
+        }
+      }
+      return {
+        postNumbers: Array.from(postNumbers),
+        asksThread: /(?:この\s*スレッド|スレッド\s*(?:全体|全部|について|の内容|のまとめ|どう思う)|スレ\s*(?:全体|について|どう思う)|全体\s*(?:について|どう思う))/.test(normalized),
+        asksImage: /(?:この\s*画像|画像\s*(?:について|って|何|どう思う|見せて|説明)|添付\s*画像|写真\s*(?:について|どう思う))/.test(normalized),
+        asksReferencedPost: Boolean(parentPostId) || /(?:この\s*投稿|その\s*投稿|さっきの|前の\s*(?:投稿|レス)|返信先)/.test(normalized)
+      };
+    }
+
+    async function buildStrictDonguriContext(threadKey, excludePostId, parentPostId, rawContent) {
+      const targets = detectDonguriLoadTargets(rawContent, parentPostId);
+      if (!targets.postNumbers.length && !targets.asksThread && !targets.asksImage && !targets.asksReferencedPost) {
+        return { contextText: '', warningNote: '' };
+      }
+      let tVal = allThreadsCache.find(t => t.key === threadKey) || null;
+      let postsObj = tVal?.posts ? { ...tVal.posts } : {};
+      if (currentThreadKey === threadKey && allPostsCache.length) {
+        allPostsCache.forEach(p => { if (p?.key) postsObj[p.key] = p; });
+      }
+      let readFailed = false;
+      try {
+        const snap = await get(ref(db, `threads/${threadKey}`));
+        if (snap.exists()) { tVal = snap.val(); postsObj = tVal?.posts || postsObj; }
+      } catch (e) { readFailed = true; }
+
+      const postsList = Object.entries(postsObj).filter(([k]) => k !== excludePostId).map(([k, p]) => ({ key: k, ...(p || {}) })).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const numToPost = new Map(), keyToNum = new Map();
+      postsList.forEach((p, idx) => { numToPost.set(idx + 1, p); keyToNum.set(p.key, idx + 1); });
+
+      const sections = [];
+      if (targets.asksThread) {
+        sections.push(`【スレッド概要】${tVal?.title || '（無題）'}\n` + postsList.slice(-20).map(p => `#${keyToNum.get(p.key) || '?'} ${p.authorRole === 'ai' ? 'どんぐり(AI)' : (p.author || '名無しさん')}: ${(p.content || '').slice(0, 220)}`).join('\n'));
+      }
+      if (targets.postNumbers.length) {
+        sections.push(`【指定番号】\n` + targets.postNumbers.map(n => `#${n}: ${numToPost.get(n)?.content || '（該当なし）'}`).join('\n'));
+      }
+      if (targets.asksReferencedPost && parentPostId && postsObj[parentPostId]) {
+        sections.push(`【返信先 #${keyToNum.get(parentPostId) || '?'}】${(postsObj[parentPostId].content || '').slice(0, 400)}`);
+      }
+      if (targets.asksImage) {
+        for (let i = postsList.length - 1; i >= 0; i--) {
+          if (postsList[i].file?.dataUrl) { sections.push(`【直近の画像付き投稿 #${keyToNum.get(postsList[i].key) || '?'}】${(postsList[i].content || '').slice(0, 300)}`); break; }
+        }
+      }
+      return { contextText: sections.join('\n\n'), warningNote: readFailed ? '（一部キャッシュ参照）' : '' };
+    }
+
+    async function askDonguriAndReply(threadKey, userPostId, rawContent, parentPostIdForContext = null) {
+      if (!threadKey || !userPostId || !/[@＠]どんぐり/.test(rawContent || '')) return;
+      const cleanedQuery = rawContent.replace(/[@＠]どんぐり/g, '').trim() || 'こんにちは';
+      showBanner('🌰 どんぐりが返信を考えています...', false);
+      try {
+        const ctx = await buildStrictDonguriContext(threadKey, userPostId, parentPostIdForContext, rawContent);
+        const queryToSend = ctx.contextText ? `以下の対象のみを参照して答えてください。\n\n${ctx.contextText}\n\n【質問】\n${cleanedQuery}` : cleanedQuery;
+        const res = await fetch(DONGURI_API_URL, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${DONGURI_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inputs: ctx.contextText ? { target_context: ctx.contextText } : {}, query: queryToSend, response_mode: 'blocking', user: currentUser?.uid || '69ch_user' })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const answer = (data?.answer || '（返答を取得できませんでした）').trim() + (ctx.warningNote ? `\n\n${ctx.warningNote}` : '');
+        const now = Date.now();
+        const aiPostRef = push(ref(db, `threads/${threadKey}/posts`));
+        await set(aiPostRef, {
+          author: 'どんぐり', content: answer, createdAt: now,
+          authorEmail: 'ai-donguri@system.local', authorUid: 'ai_donguri_bot', authorRole: 'ai',
+          badgeVisible: true, parentId: userPostId, file: null
+        });
+        await update(ref(db, `threads/${threadKey}`), { lastActivityAt: now }).catch(() => {});
+        markAiReplyUnread(threadKey, aiPostRef.key);
+        showBanner('🌰 どんぐりから新規メッセージが届きました！', false);
       } catch (err) {
-        showBanner(err.message, true);
-        fileInput.value = '';
-        box.classList.remove('show');
-        return null;
+        showBanner('🌰 どんぐりの返信に失敗しました: ' + (err.message || 'エラー'), true);
       }
     }
 
-    (function initSiteRules() {
-      const rulesEl = document.getElementById('siteRules');
-      const toggleBtn = document.getElementById('rulesToggleBtn');
-      if (!rulesEl || !toggleBtn) return;
-      rulesEl.classList.toggle('collapsed', localStorage.getItem('siteRulesOpen') !== 'true');
-      toggleBtn.addEventListener('click', () => {
-        const nowCollapsed = rulesEl.classList.toggle('collapsed');
-        localStorage.setItem('siteRulesOpen', nowCollapsed ? 'false' : 'true');
-      });
-    })();
-
-    let badgeFeatureUnsubscribe = null;
-    function initBadgeFeatureListener() {
-      if (badgeFeatureUnsubscribe) badgeFeatureUnsubscribe();
-      badgeFeatureUnsubscribe = onValue(ref(db, 'badgeFeatures'), (snap) => {
-        badgeFeaturePermissions = snap.exists() ? snap.val() : {};
-        if (currentThreadKey) renderPostsFromCache();
-        updateAdminControlsVisibility();
-        updateBoardEditability();
-        updateMyBadgeToggleVisibility();
-        updateEmailToggleVisibility();
-      });
-    }
-    function initNicknamesListener() {
-      if (nicknamesUnsubscribe) nicknamesUnsubscribe();
-      nicknamesUnsubscribe = onValue(ref(db, 'nicknames'), (snap) => {
-        nicknamesCache = snap.exists() ? snap.val() : {};
-        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
-      });
-    }
-    function updateMyBadgeToggleVisibility() {
-      if (!currentUser) return;
-      const hasCustom = Boolean(currentUser.uid && customBadgesCache[currentUser.uid] && Object.keys(customBadgesCache[currentUser.uid]).length > 0);
-      const show = userRole === 'admin' || userRole === 'owner' || userRole === 'vip' || hasCustom;
-      badgeToggleWrap.classList.toggle('hidden', !show);
-      if (show) badgeToggle.checked = myBadgePublic;
-    }
-    function updateEmailToggleVisibility() {
-      if (!currentUser || !canToggleEmailVisibility()) { emailToggleWrap.classList.add('hidden'); return; }
-      emailToggleWrap.classList.remove('hidden');
-      emailToggle.checked = myEmailVisible;
-    }
-    function updateBoardEditability() {
-      const formWrapper = document.getElementById('boardFormWrapper');
-      const readonlyNote = document.getElementById('boardReadonlyNote');
-      if (!formWrapper || !readonlyNote) return;
-      const editable = canManageBoard();
-      formWrapper.classList.toggle('hidden', !editable);
-      readonlyNote.classList.toggle('hidden', editable);
-    }
-    function updateAdminControlsVisibility() {
-      if (!currentUser) return;
-      const showPending = canApprove();
-      const showBackup = canBackup();
-      const showBan = canBan();
-      const showPublish = canPublish();
-      const showLockdown = canLockdown();
-      const showAlarm = canAlarm();
-
-      document.getElementById('alarmBtn').classList.toggle('hidden', !showAlarm);
-      document.getElementById('lockdownBtn').classList.toggle('hidden', !showLockdown);
-      document.getElementById('pendingBtn').classList.toggle('hidden', !showPending);
-      document.getElementById('backupBtn').classList.toggle('hidden', !showBackup);
-      document.getElementById('restoreBtn').classList.toggle('hidden', !showBackup);
-      document.getElementById('banListBtn').classList.toggle('hidden', !showBan);
-      document.getElementById('userListBtn').classList.toggle('hidden', !showBan);
-      document.getElementById('publishBtn').classList.toggle('hidden', !showPublish);
-
-      if (showAlarm) updateAlarmBtnUI();
-      if (showLockdown) updateLockdownBtnUI();
-      adminControls.classList.toggle('hidden', !(showPending || showBackup || showBan || showPublish || showLockdown || showAlarm));
-    }
-    function updateLockdownBtnUI() {
-      const btn = document.getElementById('lockdownBtn');
-      const isOn = siteStatusCache?.lockdown === true;
-      btn.textContent = isOn ? '🔓 ロックダウン解除' : '🚨 緊急ロックダウン';
-      btn.classList.toggle('active', isOn);
-    }
-    function updateAlarmBtnUI() {
-      const btn = document.getElementById('alarmBtn');
-      const isOn = siteStatusCache?.alarm === true;
-      btn.textContent = isOn ? '🔕 警報解除' : '🚨 手動警報';
-      btn.classList.toggle('active', isOn);
-    }
-
-    window.openAlarmModal = function() {
-      if (!canAlarm()) return;
-      if (siteStatusCache.alarm === true) { releaseAlarm(); return; }
-      document.getElementById('alarmReasonInput').value = '';
-      document.getElementById('alarmModal').classList.remove('hidden');
-    };
-    document.getElementById('alarmCancelBtn').addEventListener('click', () => document.getElementById('alarmModal').classList.add('hidden'));
-    document.getElementById('alarmFireBtn').addEventListener('click', async () => {
-      if (!canAlarm()) return;
-      const reason = document.getElementById('alarmReasonInput').value.trim() || '緊急対応';
-      await set(ref(db, 'siteStatus'), {
-        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
-        lockdown: siteStatusCache.lockdown === true, alarm: true, alarmReason: reason,
-        alarmBy: currentUser.email, alarmAt: Date.now(), updatedAt: Date.now(), updatedBy: currentUser.email
-      });
-      document.getElementById('alarmModal').classList.add('hidden');
-      showBanner('🚨 手動警報を発令しました', false);
-      sendDiscordAlarmNotification(reason, currentUser.email);
-    });
-    async function releaseAlarm() {
-      if (!canAlarm()) return;
-      await set(ref(db, 'siteStatus'), {
-        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
-        lockdown: siteStatusCache.lockdown === true, alarm: false, alarmReason: '',
-        alarmBy: '', alarmAt: 0, updatedAt: Date.now(), updatedBy: currentUser.email
-      });
-      showBanner('✅ 警報を解除しました', false);
-    }
-    window.toggleLockdown = async function() {
-      if (!canLockdown()) return;
-      const newState = !(siteStatusCache?.lockdown === true);
-      await set(ref(db, 'siteStatus'), {
-        published: siteStatusCache.published !== false, messageUrl: siteStatusCache.messageUrl || '',
-        lockdown: newState, alarm: siteStatusCache.alarm === true, alarmReason: siteStatusCache.alarmReason || '',
-        alarmBy: siteStatusCache.alarmBy || '', alarmAt: siteStatusCache.alarmAt || 0,
-        updatedAt: Date.now(), updatedBy: currentUser.email
-      });
-      showBanner(newState ? '🚨 緊急ロックダウンを発動しました' : '✅ ロックダウンを解除しました', false);
-    };
-
-    function initBoardListener() {
-      if (boardUnsubscribe) boardUnsubscribe();
-      boardUnsubscribe = onValue(ref(db, 'board'), (snap) => {
-        boardCache = snap.exists() ? snap.val() : {};
-        if (!boardView.classList.contains('hidden')) renderBoardList();
-      });
-    }
-    function renderBoardList() {
-      const container = document.getElementById('boardListContainer');
-      container.innerHTML = '';
-      const entries = Object.entries(boardCache || {}).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
-      const filtered = boardFuzzyQuery ? entries.filter(([, item]) => item && fuzzyMatch(boardFuzzyQuery, item.title, item.content, item.authorEmail)) : entries;
-      if (filtered.length === 0) { container.innerHTML = '<p class="text-gray-400 text-sm col-span-full">該当する投稿がありません。</p>'; return; }
-      filtered.forEach(([key, item]) => {
-        const card = document.createElement('div');
-        card.className = 'board-card';
-        card.innerHTML = `
-          <div class="flex justify-between items-start gap-2">
-            <div class="min-w-0">
-              <div class="board-title break-words">${escapeHtml(item.title || '（無題）')}</div>
-              <div class="board-meta">${item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : '不明'} ／ ${escapeHtml(item.authorEmail || '不明')}</div>
-            </div>
-            ${canManageBoard() ? `<button class="board-delete-btn shrink-0" data-key="${key}">削除</button>` : ''}
-          </div>
-          ${item.content ? `<div class="board-body">${formatContent(item.content)}</div>` : ''}
-          ${item.file ? `<div class="board-img mt-auto">${buildFileHtml(item.file)}</div>` : ''}
-        `;
-        card.querySelector('.board-delete-btn')?.addEventListener('click', async () => {
-          await remove(ref(db, `board/${key}`));
-          showBanner('掲示板投稿を削除しました', false);
-        });
-        container.appendChild(card);
-      });
-    }
-    window.showBoardView = function() {
-      threadListView.classList.add('hidden'); threadDetailView.classList.add('hidden'); boardView.classList.remove('hidden');
-      backToListBtn.classList.remove('hidden'); currentThreadKey = null;
-      if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
-      updateBoardEditability(); initBoardListener(); renderBoardList();
-    };
-    document.getElementById('boardForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser || !canManageBoard()) return;
-      const title = document.getElementById('boardTitle').value.trim();
-      const content = document.getElementById('boardContent').value.trim();
-      const file = document.getElementById('boardFileInput').files[0];
-      if (!title) return;
-      const fileData = file ? await fileToBase64Image(file) : null;
-      await set(push(ref(db, 'board')), { title, content, file: fileData, authorEmail: currentUser.email, authorUid: currentUser.uid, createdAt: Date.now() });
-      document.getElementById('boardForm').reset();
-      document.getElementById('boardPreviewBox').classList.remove('show');
-      showBanner('掲示板に投稿しました', false);
-    });
-    document.getElementById('boardFileInput').addEventListener('change', () => updatePreview(document.getElementById('boardFileInput'), 'boardPreviewBox', 'boardPreviewImg', 'boardPreviewInfo'));
-
-    document.getElementById('switchAccountBtn').addEventListener('click', async () => {
-      intentionalSignOut = true;
-      await signOut(auth);
-      banOverlay.classList.remove('show'); document.body.style.background = ''; showLoginView(); hideBootOverlay();
-      setTimeout(() => { intentionalSignOut = false; initialAuthCheckDone = false; }, 500);
+    // ===== 認証・初期化 =====
+    document.getElementById('rulesToggleBtn').addEventListener('click', () => {
+      const el = document.getElementById('siteRules');
+      localStorage.setItem('siteRulesOpen', el.classList.toggle('collapsed') ? 'false' : 'true');
     });
     document.getElementById('googleLoginBtn').addEventListener('click', async () => {
-      try { await signInWithPopup(auth, provider); } catch (err) {
-        if (err.code !== 'auth/popup-closed-by-user') showBanner('ログイン失敗: ' + (err.message || ''), true);
-      }
+      try { await signInWithPopup(auth, provider); } catch (e) { if (e.code !== 'auth/popup-closed-by-user') showBanner('ログイン失敗', true); }
     });
-    async function trySilentSignIn() {
-      try {
-        const p = new GoogleAuthProvider();
-        p.setCustomParameters({ prompt: 'none' });
-        await signInWithPopup(auth, p);
-      } catch (err) {
-        hideBootOverlay(); showLoginView();
-      } finally { initialAuthCheckDone = true; }
-    }
+    document.getElementById('switchAccountBtn').addEventListener('click', async () => {
+      intentionalSignOut = true; await signOut(auth);
+      document.getElementById('banOverlay').classList.remove('show'); document.body.style.background = ''; showLoginView(); hideBootOverlay();
+      setTimeout(() => { intentionalSignOut = false; initialAuthCheckDone = false; }, 500);
+    });
     window.doLogout = async function() {
       intentionalSignOut = true;
       if (currentUser) saveReadThreads(currentUser.email, readThreadsCache);
       [postsUnsubscribe, threadsUnsubscribe, badgesUnsubscribe, bansUnsubscribe, deviceBansUnsubscribe, knownUsersUnsubscribe, pendingUnsubscribe, approvedUnsubscribe, selfApprovalUnsubscribe, siteStatusUnsubscribe, badgeFeatureUnsubscribe, boardUnsubscribe, nicknamesUnsubscribe].forEach(u => u && u());
-      stopLockdownEnforcer();
       await signOut(auth);
-      banOverlay.classList.remove('show'); hideUnpublishedOverlay(); hideAlarmToast(); document.body.style.background = ''; showLoginView(); hideBootOverlay();
+      document.getElementById('banOverlay').classList.remove('show'); hideUnpublishedOverlay(); document.getElementById('alarmToast').classList.remove('show');
+      document.body.style.background = ''; showLoginView(); hideBootOverlay();
       setTimeout(() => { intentionalSignOut = false; initialAuthCheckDone = false; }, 500);
     };
 
-    function roleFromEmail(email) {
-      if (email === ROLE_ADMIN_EMAIL) return 'admin';
-      if (email === ROLE_OWNER_EMAIL) return 'owner';
-      if (ROLE_VIP_EMAILS.includes(email)) return 'vip';
-      return null;
-    }
-
-    function initSiteStatusListener() {
-      if (siteStatusUnsubscribe) siteStatusUnsubscribe();
-      siteStatusUnsubscribe = onValue(ref(db, 'siteStatus'), (snap) => {
-        const val = snap.exists() ? snap.val() : { published: true, messageUrl: '', lockdown: false, alarm: false };
-        siteStatusCache = {
-          published: val.published !== false, messageUrl: val.messageUrl || '',
-          lockdown: val.lockdown === true, alarm: val.alarm === true,
-          alarmReason: val.alarmReason || '', alarmBy: val.alarmBy || '', alarmAt: val.alarmAt || 0
-        };
-        updateLockdownBtnUI(); updateAlarmBtnUI(); updatePublishModalUI();
-        if (checkAndApplyLockdown()) return;
-        checkAndApplyAlarm();
-        if (isCurrentUserProtected()) { hideUnpublishedOverlay(); return; }
-        if (siteStatusCache.published === false) showUnpublishedOverlay(); else hideUnpublishedOverlay();
-      });
-    }
-    function initCustomBadgesListener() {
-      if (badgesUnsubscribe) badgesUnsubscribe();
-      badgesUnsubscribe = onValue(ref(db, 'customBadges'), (snap) => {
-        customBadgesCache = snap.exists() ? snap.val() : {};
-        if (currentThreadKey) renderPostsFromCache();
-        updateMyBadgeToggleVisibility(); updateAdminControlsVisibility();
-      });
-    }
-    function initBansListener() {
-      if (bansUnsubscribe) bansUnsubscribe();
-      bansUnsubscribe = onValue(ref(db, 'bans'), (snap) => {
-        bansCache = snap.exists() ? snap.val() : {};
-        checkSelfBan();
-        if (currentThreadKey) renderPostsFromCache();
-      });
-    }
-    function initDeviceBansListener() {
-      if (deviceBansUnsubscribe) deviceBansUnsubscribe();
-      deviceBansUnsubscribe = onValue(ref(db, 'deviceBans'), (snap) => {
-        deviceBansCache = snap.exists() ? snap.val() : {};
-        checkSelfBan();
-      });
-    }
-    function initKnownUsersListener() {
-      if (knownUsersUnsubscribe) knownUsersUnsubscribe();
-      knownUsersUnsubscribe = onValue(ref(db, 'knownUsers'), (snap) => {
-        knownUsersCache = snap.exists() ? snap.val() : {};
-        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
-      });
-    }
-    function initPendingListener() {
-      if (pendingUnsubscribe) pendingUnsubscribe();
-      pendingUnsubscribe = onValue(ref(db, 'pendingUsers'), (snap) => {
-        pendingCache = snap.exists() ? snap.val() : {};
-        updatePendingBadge();
-        if (!document.getElementById('pendingModal').classList.contains('hidden')) renderPendingList();
-      });
-    }
-    function initApprovedListener() {
-      if (approvedUnsubscribe) approvedUnsubscribe();
-      approvedUnsubscribe = onValue(ref(db, 'approvedUsers'), (snap) => {
-        approvedCache = snap.exists() ? snap.val() : {};
-        if (!document.getElementById('userModal').classList.contains('hidden')) renderUserList();
-      });
-    }
-    function updatePendingBadge() {
-      const cnt = Object.keys(pendingCache || {}).length;
-      document.getElementById('pendingBadgeCount').textContent = cnt;
-      document.getElementById('pendingBtn').classList.toggle('has-pending', cnt > 0);
-    }
-
-    async function registerMyFingerprint() {
-      if (!currentUser || !myFingerprint) return;
-      const now = Date.now();
-      try { await update(ref(db, `userDevices/${currentUser.uid}`), { [myFingerprint]: now }); } catch (e) {}
-      try {
-        const userRef = ref(db, `knownUsers/${currentUser.uid}`);
-        const existing = (await get(userRef)).val() || {};
-        const data = { email: currentUser.email || '', displayName: currentUser.displayName || '', lastSeen: now, firstSeen: existing.firstSeen || now, lastFingerprint: myFingerprint };
-        if (userRole) data.role = userRole;
-        await update(userRef, data);
-      } catch (e) {}
-    }
-
-    async function requestApproval() {
+    function updateAdminControlsVisibility() {
       if (!currentUser) return;
-      try {
-        if ((await get(ref(db, `approvedUsers/${currentUser.uid}`))).exists()) return;
-        const alreadyPending = (await get(ref(db, `pendingUsers/${currentUser.uid}`))).exists();
-        await set(ref(db, `pendingUsers/${currentUser.uid}`), { email: currentUser.email || '', displayName: currentUser.displayName || '', requestedAt: Date.now(), fingerprint: myFingerprint || '' });
-        if (!alreadyPending) await sendDiscordApprovalNotification(currentUser.email || '', currentUser.displayName || '', currentUser.uid, myFingerprint || '');
-      } catch (e) {}
+      const flags = {
+        alarmBtn: canAlarm(), lockdownBtn: canLockdown(), pendingBtn: canApprove(),
+        backupBtn: canBackup(), restoreBtn: canBackup(), banListBtn: canBan(),
+        userListBtn: canBan(), publishBtn: canPublish()
+      };
+      Object.entries(flags).forEach(([id, ok]) => document.getElementById(id).classList.toggle('hidden', !ok));
+      document.getElementById('adminControls').classList.toggle('hidden', !Object.values(flags).some(Boolean));
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -1823,88 +938,79 @@
       currentUser = user;
       if (!user) {
         userRole = null;
-        if (siteStatusUnsubscribe) { siteStatusUnsubscribe(); siteStatusUnsubscribe = null; }
-        if (!initialAuthCheckDone) { trySilentSignIn(); return; }
+        if (!initialAuthCheckDone) {
+          initialAuthCheckDone = true;
+          try { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'none' }); await signInWithPopup(auth, p); return; } catch (e) {}
+        }
         if (checkAndApplyLockdown()) return;
         hideBootOverlay(); showLoginView(); hideUnpublishedOverlay(); checkAndApplyAlarm();
         return;
       }
 
       userRole = roleFromEmail(user.email);
-      myBadgePublic = loadBadgeVisibility(user.email);
-      myEmailVisible = loadEmailVisibility(user.email);
       myFingerprint = generateFingerprint();
       readThreadsCache = loadReadThreads(user.email);
       aiUnreadPostsCache = loadAiUnreadPosts(user.email);
 
-      initSiteStatusListener();
-      initBadgeFeatureListener();
-
-      try { bansCache = (await get(ref(db, 'bans'))).val() || {}; } catch (e) { bansCache = {}; }
-      try { deviceBansCache = (await get(ref(db, 'deviceBans'))).val() || {}; } catch (e) { deviceBansCache = {}; }
-      try {
-        const v = (await get(ref(db, 'siteStatus'))).val() || {};
-        siteStatusCache = { published: v.published !== false, messageUrl: v.messageUrl || '', lockdown: v.lockdown === true, alarm: v.alarm === true, alarmReason: v.alarmReason || '', alarmBy: v.alarmBy || '', alarmAt: v.alarmAt || 0 };
-      } catch (e) {}
-
-      if (checkAndApplyLockdown()) return;
-
-      if (isCurrentUserProtected()) {
-        initBansListener(); initDeviceBansListener(); initApprovedListener(); hideUnpublishedOverlay(); checkAndApplyAlarm();
-      } else {
-        if (checkSelfBan()) return;
-        if (await checkAndApplyDeviceBan(user, myFingerprint)) { executeBan(); return; }
-        initBansListener(); initDeviceBansListener(); initApprovedListener(); checkAndApplyAlarm();
-      }
-
-      try { approvedCache = (await get(ref(db, 'approvedUsers'))).val() || {}; } catch (e) {}
-      if (!checkSelfApproval()) { await requestApproval(); executePending(); return; }
-
-      updateMyBadgeToggleVisibility(); updateEmailToggleVisibility(); renderRoleBadge(userRole);
-
-      userEmailSpan.classList.add('hidden'); userEmailSpan.textContent = '';
-      if (userRole === 'admin') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（管理者）'; userEmailSpan.className = 'text-xs text-red-700 font-bold'; }
-      else if (userRole === 'owner') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（࿉）'; userEmailSpan.className = 'text-xs text-blue-700 font-bold'; }
-      else if (userRole === 'vip') { userEmailSpan.classList.remove('hidden'); userEmailSpan.textContent = user.email + '（VIP）'; userEmailSpan.className = 'text-xs text-purple-700 font-bold'; }
-
-      updateAdminControlsVisibility(); updateBoardEditability();
-
-      if (selfApprovalUnsubscribe) selfApprovalUnsubscribe();
-      selfApprovalUnsubscribe = onValue(ref(db, `approvedUsers/${user.uid}`), (snap) => {
-        if (!snap.exists() && userRole !== 'admin' && userRole !== 'owner' && userRole !== 'vip') {
-          approvedCache = {}; requestApproval(); executePending();
-        }
+      siteStatusUnsubscribe = onValue(ref(db, 'siteStatus'), (s) => {
+        const v = s.val() || {};
+        siteStatusCache = { published: v.published !== false, messageUrl: v.messageUrl || '', lockdown: v.lockdown === true, alarm: v.alarm === true, alarmReason: v.alarmReason || '', alarmBy: v.alarmBy || '' };
+        if (checkAndApplyLockdown()) return;
+        checkAndApplyAlarm();
+        if (!isCurrentUserProtected()) { if (siteStatusCache.published === false) showUnpublishedOverlay(); else hideUnpublishedOverlay(); }
       });
 
+      badgeFeatureUnsubscribe = onValue(ref(db, 'badgeFeatures'), (s) => {
+        badgeFeaturePermissions = s.val() || {};
+        updateAdminControlsVisibility();
+        if (currentThreadKey) renderPostsFromCache();
+      });
+
+      try { bansCache = (await get(ref(db, 'bans'))).val() || {}; } catch (e) {}
+      try { deviceBansCache = (await get(ref(db, 'deviceBans'))).val() || {}; } catch (e) {}
+      if (!isCurrentUserProtected() && checkSelfBan()) return;
+
+      bansUnsubscribe = onValue(ref(db, 'bans'), (s) => { bansCache = s.val() || {}; checkSelfBan(); });
+      deviceBansUnsubscribe = onValue(ref(db, 'deviceBans'), (s) => { deviceBansCache = s.val() || {}; checkSelfBan(); });
+      approvedUnsubscribe = onValue(ref(db, 'approvedUsers'), (s) => { approvedCache = s.val() || {}; });
+
+      try { approvedCache = (await get(ref(db, 'approvedUsers'))).val() || {}; } catch (e) {}
+      if (userRole !== 'admin' && userRole !== 'owner' && userRole !== 'vip' && !approvedCache[user.uid]) {
+        try { await set(ref(db, `pendingUsers/${user.uid}`), { email: user.email || '', displayName: user.displayName || '', requestedAt: Date.now(), fingerprint: myFingerprint }); } catch (e) {}
+        executePending(); return;
+      }
+
+      document.getElementById('roleBadgeContainer').innerHTML = userRole === 'admin' ? '<span class="admin-badge">管理者</span>' : userRole === 'owner' ? '<span class="owner-badge">࿉</span>' : userRole === 'vip' ? '<span class="vip-badge">VIP</span>' : '';
+      if (userRole) { const ue = document.getElementById('userEmail'); ue.classList.remove('hidden'); ue.textContent = user.email; }
+      if (userRole === 'admin' || userRole === 'owner' || userRole === 'vip') {
+        document.getElementById('badgeToggleWrap').classList.remove('hidden');
+        if (userRole === 'admin' || userRole === 'owner') document.getElementById('emailToggleWrap').classList.remove('hidden');
+      }
+      updateAdminControlsVisibility();
+
+      customBadgesUnsubscribe = onValue(ref(db, 'customBadges'), (s) => { customBadgesCache = s.val() || {}; if (currentThreadKey) renderPostsFromCache(); });
+      knownUsersUnsubscribe = onValue(ref(db, 'knownUsers'), (s) => { knownUsersCache = s.val() || {}; });
+      pendingUnsubscribe = onValue(ref(db, 'pendingUsers'), (s) => {
+        pendingCache = s.val() || {};
+        const n = Object.keys(pendingCache).length;
+        document.getElementById('pendingBadgeCount').textContent = n;
+        document.getElementById('pendingBtn').classList.toggle('has-pending', n > 0);
+      });
+      nicknamesUnsubscribe = onValue(ref(db, 'nicknames'), (s) => { nicknamesCache = s.val() || {}; });
+      boardUnsubscribe = onValue(ref(db, 'board'), (s) => { boardCache = s.val() || {}; if (!boardView.classList.contains('hidden')) renderBoardList(); });
+
+      update(ref(db, `knownUsers/${user.uid}`), { email: user.email || '', lastSeen: Date.now(), role: userRole || null }).catch(() => {});
+
       hideBootOverlay(); showMainView(); setConnection(navigator.onLine);
-      showThreadList(); initThreadsListener(); initCustomBadgesListener(); initKnownUsersListener();
-      initPendingListener(); initNicknamesListener(); registerMyFingerprint(); initBoardListener();
+      showThreadList(); initThreadsListener();
     });
 
-    badgeToggle.addEventListener('change', async () => {
-      if (!currentUser) return;
-      const visible = badgeToggle.checked;
-      saveBadgeVisibility(currentUser.email, visible); myBadgePublic = visible;
-      showBanner(visible ? 'バッジを他の人に表示します' : 'バッジを他の人に非表示にしました', false);
-    });
-    emailToggle.addEventListener('change', () => {
-      if (!currentUser) return;
-      const visible = emailToggle.checked;
-      saveEmailVisibility(currentUser.email, visible); myEmailVisible = visible;
-      if (currentThreadKey) renderPostsFromCache();
-      refreshThreadAuthorDisplay();
-    });
+    let customBadgesUnsubscribe = null;
 
-    let currentThreadAuthorEmail = '';
-    function refreshThreadAuthorDisplay() {
-      const authorEl = document.getElementById('currentThreadAuthor');
-      if (!authorEl) return;
-      if (canViewEmail() && currentThreadAuthorEmail) { authorEl.textContent = '作成者: ' + currentThreadAuthorEmail; authorEl.className = 'text-xs text-red-700 font-bold mt-1'; }
-      else authorEl.textContent = '';
-    }
-
+    // ===== スレッド・投稿（完全エラー表示＋上書き防止） =====
     document.getElementById('threadFileInput').addEventListener('change', () => updatePreview(document.getElementById('threadFileInput'), 'threadPreviewBox', 'threadPreviewImg', 'threadPreviewInfo'));
     document.getElementById('fileInput').addEventListener('change', () => updatePreview(document.getElementById('fileInput'), 'postPreviewBox', 'postPreviewImg', 'postPreviewInfo'));
+    document.getElementById('boardFileInput').addEventListener('change', () => updatePreview(document.getElementById('boardFileInput'), 'boardPreviewBox', 'boardPreviewImg', 'boardPreviewInfo'));
     document.getElementById('unreadOnlyCheck').addEventListener('change', (e) => { unreadOnlyFilter = e.target.checked; renderThreadsList(); });
     document.getElementById('threadFuzzySearchInput').addEventListener('input', (e) => { threadFuzzyQuery = e.target.value || ''; renderThreadsList(); });
     document.getElementById('postFuzzySearchInput').addEventListener('input', (e) => { postFuzzyQuery = e.target.value || ''; renderPostsFromCache(); });
@@ -1912,23 +1018,197 @@
 
     window.showThreadList = function() {
       threadListView.classList.remove('hidden'); threadDetailView.classList.add('hidden'); boardView.classList.add('hidden');
-      backToListBtn.classList.add('hidden'); currentThreadKey = null; currentThreadOwnerUid = null; currentThreadAuthorEmail = ''; activeReplyParentId = null;
+      backToListBtn.classList.add('hidden'); currentThreadKey = null; activeReplyParentId = null;
       if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
-      if (allThreadsCache.length > 0) renderThreadsList();
+      renderThreadsList();
     };
+    window.showBoardView = function() {
+      threadListView.classList.add('hidden'); threadDetailView.classList.add('hidden'); boardView.classList.remove('hidden');
+      backToListBtn.classList.remove('hidden'); currentThreadKey = null;
+      const editable = canManageBoard();
+      document.getElementById('boardFormWrapper').classList.toggle('hidden', !editable);
+      document.getElementById('boardReadonlyNote').classList.toggle('hidden', editable);
+      renderBoardList();
+    };
+
+    function initThreadsListener() {
+      if (threadsUnsubscribe) threadsUnsubscribe();
+      threadsUnsubscribe = onValue(query(ref(db, 'threads'), orderByChild('createdAt')), (snapshot) => {
+        setConnection(true);
+        const threads = [];
+        if (snapshot.exists()) {
+          snapshot.forEach((child) => {
+            const val = child.val() || {};
+            const posts = val.posts || {};
+            let lastActivityAt = val.lastActivityAt || val.createdAt || 0;
+            Object.values(posts).forEach(p => { if (p?.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt; });
+            threads.push({ key: child.key, ...val, posts, lastActivityAt });
+          });
+        }
+        threads.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        allThreadsCache = threads;
+        renderThreadsList();
+      }, (err) => {
+        setConnection(false);
+        showBanner('スレッド読み込みエラー: ' + (err.message || err.code), true);
+      });
+    }
+
+    function renderThreadsList() {
+      threadsContainer.innerHTML = '';
+      let list = allThreadsCache;
+      if (unreadOnlyFilter) list = list.filter(isThreadUnread);
+      if (threadFuzzyQuery) list = list.filter(t => fuzzyMatch(threadFuzzyQuery, t.title, Object.values(t.posts || {}).map(p => p?.content || '').join(' ')));
+      if (!list.length) { threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。</p>'; updateUnreadCountLabel(); return; }
+      list.forEach((thread) => {
+        const date = thread.createdAt ? new Date(thread.createdAt).toLocaleString('ja-JP') : '日時不明';
+        const unread = isThreadUnread(thread);
+        const aiUnread = getThreadAiUnreadCount(thread);
+        const unreadPosts = getUnreadPostCount(thread);
+        const item = document.createElement('div');
+        item.className = 'bg-white p-3 border border-gray-300 rounded hover:bg-amber-50 cursor-pointer transition flex justify-between items-center shadow-sm' + (unread ? ' thread-item-unread' : '');
+        item.onclick = () => openThread(thread.key, thread.title, date, thread.authorEmail, thread.authorUid);
+        item.innerHTML = `
+          <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+            ${aiUnread > 0 ? `<span class="ai-new-badge">🌰 AI新規 ${aiUnread}</span>` : ''}
+            ${unread ? `<span class="thread-new-badge">🆕 新着</span>` : ''}
+            <span class="font-bold text-blue-900 break-words">${escapeHtml(thread.title)}</span>
+            <span class="text-xs text-gray-400 whitespace-nowrap">(${date})</span>
+            ${unreadPosts > 0 ? `<span class="unread-count-badge">+${unreadPosts}</span>` : ''}
+          </div>
+          <span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full ml-2 whitespace-nowrap">開く</span>`;
+        threadsContainer.appendChild(item);
+      });
+      updateUnreadCountLabel();
+    }
 
     function openThread(threadKey, title, createdAt, authorEmail, authorUid) {
       currentThreadKey = threadKey; currentThreadOwnerUid = authorUid || null; currentThreadAuthorEmail = authorEmail || ''; activeReplyParentId = null;
-      postFuzzyQuery = '';
-      const postSearchEl = document.getElementById('postFuzzySearchInput');
-      if (postSearchEl) postSearchEl.value = '';
+      document.getElementById('postFuzzySearchInput').value = ''; postFuzzyQuery = '';
       document.getElementById('currentThreadTitle').innerText = title;
       document.getElementById('currentThreadDate').innerText = '作成日時: ' + createdAt;
-      refreshThreadAuthorDisplay();
+      document.getElementById('currentThreadAuthor').textContent = (canViewEmail() && authorEmail) ? '作成者: ' + authorEmail : '';
       document.getElementById('deleteThreadBtn').classList.toggle('hidden', !(canDelete() || canDo('canDeleteThread')));
       threadListView.classList.add('hidden'); threadDetailView.classList.remove('hidden'); boardView.classList.add('hidden'); backToListBtn.classList.remove('hidden');
       markThreadAsRead(threadKey);
       loadPosts(threadKey);
+    }
+
+    function loadPosts(threadKey) {
+      if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
+      postsContainer.innerHTML = '<p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>';
+      postsUnsubscribe = onValue(query(ref(db, `threads/${threadKey}/posts`), orderByChild('createdAt')), (snapshot) => {
+        const posts = [];
+        if (snapshot.exists()) snapshot.forEach((c) => posts.push({ key: c.key, ...c.val() }));
+        posts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        allPostsCache = posts;
+        postNumberMap = new Map();
+        posts.forEach((p, i) => postNumberMap.set(p.key, i + 1));
+        renderPostsFromCache();
+      }, (err) => showBanner('レス読み込みエラー: ' + (err.message || err.code), true));
+    }
+
+    function renderPostsFromCache() {
+      postsContainer.innerHTML = '';
+      if (!allPostsCache.length) { postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>'; return; }
+      if (postFuzzyQuery) {
+        const frag = document.createDocumentFragment();
+        allPostsCache.filter(p => fuzzyMatch(postFuzzyQuery, p.content, p.author, p.authorEmail)).forEach(p => frag.appendChild(renderPostTree(p, new Map())));
+        postsContainer.appendChild(frag);
+        return;
+      }
+      const childrenMap = new Map(), rootPosts = [], keySet = new Set(allPostsCache.map(p => p.key));
+      allPostsCache.forEach((p) => {
+        const pid = (p.parentId && keySet.has(p.parentId)) ? p.parentId : null;
+        if (!pid) rootPosts.push(p);
+        else { if (!childrenMap.has(pid)) childrenMap.set(pid, []); childrenMap.get(pid).push(p); }
+      });
+      const frag = document.createDocumentFragment();
+      rootPosts.forEach((p) => frag.appendChild(renderPostTree(p, childrenMap)));
+      postsContainer.appendChild(frag);
+      if (activeReplyParentId && keySet.has(activeReplyParentId)) openReplyBox(activeReplyParentId);
+    }
+
+    function renderPostTree(post, childrenMap) {
+      const wrap = document.createElement('div');
+      wrap.className = 'post-tree';
+      wrap.dataset.postKey = post.key;
+      const number = postNumberMap.get(post.key) || '?';
+      const date = post.createdAt ? new Date(post.createdAt).toLocaleString('ja-JP') : '送信中...';
+      const isAiMarkedUnread = Boolean(post.authorRole === 'ai' && currentThreadKey && aiUnreadPostsCache[currentThreadKey]?.[post.key]);
+      const roleBadge = post.badgeVisible === false ? '' : post.authorRole === 'admin' ? '<span class="role-post-badge admin">管理者</span>' : post.authorRole === 'owner' ? '<span class="role-post-badge owner">࿉</span>' : post.authorRole === 'vip' ? '<span class="role-post-badge vip">VIP</span>' : post.authorRole === 'ai' ? '<span class="role-post-badge ai">AI</span>' : '';
+      const opBadge = (currentThreadOwnerUid && post.authorUid === currentThreadOwnerUid) ? '<span class="op-badge">スレ主</span>' : '';
+      const customBadges = (post.badgeVisible === false || !post.authorUid) ? '' : Object.values(customBadgesCache[post.authorUid] || {}).map(b => b?.label ? `<span class="custom-badge" style="background:${escapeHtml(b.color || '#666')}">${escapeHtml(b.label)}</span>` : '').join('');
+      const replyLabel = (post.parentId && postNumberMap.has(post.parentId)) ? `<div class="mt-1"><span class="reply-target-label">↩ >>${postNumberMap.get(post.parentId)}</span></div>` : '';
+
+      const card = document.createElement('div');
+      card.className = 'post-card' + (isAiMarkedUnread ? ' ai-unread-card' : '');
+      card.innerHTML = `
+        <div class="font-bold text-gray-700 mb-1 flex flex-wrap items-baseline gap-x-1 items-center">
+          <span class="post-number">${number}</span>
+          ${isAiMarkedUnread ? '<span class="ai-new-badge">🌰 新規メッセージ</span>' : ''}
+          <span>：</span><span class="post-author">${escapeHtml(post.author || '名無しさん')}</span>
+          ${opBadge}${roleBadge}${customBadges}
+          <span>：</span><span class="text-gray-500 text-xs font-normal">${date}</span>
+          ${canViewEmail() ? `<span class="admin-email">${escapeHtml(post.authorEmail || '')}</span>` : ''}
+          <span class="ml-auto flex gap-1">
+            <button class="reply-btn" data-reply-key="${post.key}">返信</button>
+            ${(canDelete() || canDo('canDeletePost')) ? `<button class="delete-btn" data-post-key="${post.key}">削除</button>` : ''}
+          </span>
+        </div>
+        ${post.content ? `<div class="text-gray-900 whitespace-pre-wrap mb-1 break-words">${formatContent(post.content)}</div>` : ''}
+        ${post.file ? buildFileHtml(post.file) : ''}
+        ${replyLabel}
+      `;
+      card.querySelector('.reply-btn')?.addEventListener('click', () => { activeReplyParentId = activeReplyParentId === post.key ? null : post.key; renderPostsFromCache(); });
+      card.querySelector('.delete-btn')?.addEventListener('click', async () => {
+        try { await remove(ref(db, `threads/${currentThreadKey}/posts/${post.key}`)); showBanner('レスを削除しました', false); }
+        catch (e) { showBanner('削除失敗: ' + (e.message || e.code), true); }
+      });
+      wrap.appendChild(card);
+
+      const children = childrenMap.get(post.key) || [];
+      if (children.length) {
+        const childWrap = document.createElement('div');
+        childWrap.className = 'post-children';
+        children.forEach(c => childWrap.appendChild(renderPostTree(c, childrenMap)));
+        wrap.appendChild(childWrap);
+      }
+      return wrap;
+    }
+
+    function openReplyBox(parentId) {
+      document.querySelectorAll('.inline-reply-box').forEach(el => el.remove());
+      const targetCard = postsContainer.querySelector(`.post-tree[data-post-key="${parentId}"] > .post-card`);
+      if (!targetCard) return;
+      const box = document.createElement('div');
+      box.className = 'inline-reply-box';
+      box.innerHTML = `<div class="reply-target-label">>>${postNumberMap.get(parentId) || '?'} への返信</div><textarea class="reply-textarea" maxlength="2000"></textarea><div class="mt-2"><input type="file" class="reply-file text-xs" accept="image/*"></div><div class="flex justify-end gap-2 mt-2"><button class="reply-cancel-btn">キャンセル</button><button class="reply-send-btn bg-red-800 text-white text-xs py-1.5 px-4 rounded">返信する</button></div>`;
+      targetCard.insertAdjacentElement('afterend', box);
+      const ta = box.querySelector('.reply-textarea');
+      const fileInp = box.querySelector('.reply-file');
+      const sendBtn = box.querySelector('.reply-send-btn');
+      box.querySelector('.reply-cancel-btn').addEventListener('click', () => { activeReplyParentId = null; box.remove(); });
+      sendBtn.addEventListener('click', async () => {
+        if (!currentUser || !currentThreadKey || checkSelfBan()) return;
+        const content = ta.value.trim();
+        const file = fileInp.files[0];
+        if (!content && !file) return;
+        sendBtn.disabled = true;
+        try {
+          const fileData = file ? await fileToBase64Image(file) : null;
+          const now = Date.now();
+          const newPostRef = push(ref(db, `threads/${currentThreadKey}/posts`));
+          const targetThreadKey = currentThreadKey;
+          await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId, file: fileData });
+          await update(ref(db, `threads/${targetThreadKey}`), { lastActivityAt: now }).catch(() => {});
+          activeReplyParentId = null; box.remove();
+          if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, parentId);
+        } catch (err) {
+          showBanner('返信失敗: ' + (err.message || err.code), true);
+        } finally { sendBtn.disabled = false; }
+      });
+      ta.focus();
     }
 
     document.getElementById('createThreadForm').addEventListener('submit', async (e) => {
@@ -1942,363 +1222,232 @@
       btn.disabled = true;
       try {
         const fileData = file ? await fileToBase64Image(file) : null;
-        document.getElementById('createThreadForm').reset();
-        document.getElementById('threadPreviewBox').classList.remove('show');
+        const now = Date.now();
         const newThreadRef = push(ref(db, 'threads'));
         const threadKey = newThreadRef.key;
-        const now = Date.now();
-        const writes = [set(newThreadRef, { title, createdAt: now, lastActivityAt: now, postCount: content || fileData ? 1 : 0, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null })];
+        await set(newThreadRef, { title, createdAt: now, lastActivityAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null });
         let firstPostKey = null;
         if (content || fileData) {
           const postRef = push(ref(db, `threads/${threadKey}/posts`));
           firstPostKey = postRef.key;
-          writes.push(set(postRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData }));
+          await set(postRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData });
         }
-        await Promise.all(writes);
-        if (firstPostKey && content && /[@＠]どんぐり/.test(content)) {
-          askDonguriAndReply(threadKey, firstPostKey, content, null);
-        }
-        showBanner('スレッドを保存しました', false);
+        document.getElementById('createThreadForm').reset();
+        document.getElementById('threadPreviewBox').classList.remove('show');
+        showBanner('スレッドを作成しました', false);
+        if (firstPostKey && content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(threadKey, firstPostKey, content, null);
       } catch (err) {
-        showBanner('保存失敗: ' + (err.message || 'エラー'), true);
+        showBanner('スレッド作成失敗: ' + (err.message || err.code), true);
       } finally { btn.disabled = false; }
     });
 
-    function initThreadsListener() {
-      if (threadsUnsubscribe) threadsUnsubscribe();
-      threadsUnsubscribe = onValue(query(ref(db, 'threads'), orderByChild('createdAt')), (snapshot) => {
-        setConnection(true);
-        if (!snapshot.exists()) {
-          allThreadsCache = [];
-          threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。</p>';
-          updateUnreadCountLabel();
-          return;
+    document.getElementById('postForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentThreadKey || checkSelfBan()) return;
+      const content = document.getElementById('postContent').value.trim();
+      const file = document.getElementById('fileInput').files[0];
+      if (!content && !file) return;
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      try {
+        const fileData = file ? await fileToBase64Image(file) : null;
+        const now = Date.now();
+        const targetThreadKey = currentThreadKey;
+        const newPostRef = push(ref(db, `threads/${targetThreadKey}/posts`));
+        await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData });
+        await update(ref(db, `threads/${targetThreadKey}`), { lastActivityAt: now }).catch(() => {});
+        document.getElementById('postForm').reset();
+        document.getElementById('postPreviewBox').classList.remove('show');
+        showBanner('書き込みを保存しました', false);
+        if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, null);
+      } catch (err) {
+        showBanner('書き込み失敗: ' + (err.message || err.code), true);
+      } finally { btn.disabled = false; }
+    });
+
+    window.deleteCurrentThread = async function() {
+      if (!currentThreadKey || !(canDelete() || canDo('canDeleteThread'))) return;
+      const key = currentThreadKey;
+      try { await remove(ref(db, `threads/${key}`)); showBanner('スレッドを削除しました', false); showThreadList(); }
+      catch (err) { showBanner('削除失敗: ' + (err.message || err.code), true); }
+    };
+
+    document.getElementById('boardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !canManageBoard()) return;
+      const title = document.getElementById('boardTitle').value.trim();
+      const content = document.getElementById('boardContent').value.trim();
+      const file = document.getElementById('boardFileInput').files[0];
+      if (!title) return;
+      try {
+        const fileData = file ? await fileToBase64Image(file) : null;
+        await set(push(ref(db, 'board')), { title, content, file: fileData, authorEmail: currentUser.email, authorUid: currentUser.uid, createdAt: Date.now() });
+        document.getElementById('boardForm').reset(); document.getElementById('boardPreviewBox').classList.remove('show');
+        showBanner('掲示板に投稿しました', false);
+      } catch (err) { showBanner('掲示板投稿失敗: ' + (err.message || err.code), true); }
+    });
+    function renderBoardList() {
+      const container = document.getElementById('boardListContainer');
+      container.innerHTML = '';
+      const entries = Object.entries(boardCache || {}).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+      const filtered = boardFuzzyQuery ? entries.filter(([, item]) => item && fuzzyMatch(boardFuzzyQuery, item.title, item.content, item.authorEmail)) : entries;
+      filtered.forEach(([key, item]) => {
+        const card = document.createElement('div');
+        card.className = 'board-card';
+        card.innerHTML = `<div class="flex justify-between items-start gap-2"><div class="min-w-0"><div class="board-title break-words">${escapeHtml(item.title || '')}</div><div class="board-meta">${item.createdAt ? new Date(item.createdAt).toLocaleString('ja-JP') : ''}</div></div>${canManageBoard() ? `<button class="board-delete-btn" data-key="${key}">削除</button>` : ''}</div>${item.content ? `<div class="board-body">${formatContent(item.content)}</div>` : ''}${item.file ? `<div class="board-img mt-auto">${buildFileHtml(item.file)}</div>` : ''}`;
+        card.querySelector('.board-delete-btn')?.addEventListener('click', async () => { await remove(ref(db, `board/${key}`)); showBanner('削除しました', false); });
+        container.appendChild(card);
+      });
+    }
+
+    // ===== バックアップ・安全マージ復元 =====
+    window.doBackup = async function() {
+      if (!canBackup()) return;
+      try {
+        const payload = {
+          _meta: { exportedAt: new Date().toISOString(), exportedBy: currentUser.email, app: '69ch' },
+          threads: (await get(ref(db, 'threads'))).val() || {},
+          board: (await get(ref(db, 'board'))).val() || {},
+          nicknames: (await get(ref(db, 'nicknames'))).val() || {}
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `69ch-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
+        showBanner('バックアップを保存しました', false);
+      } catch (err) { showBanner('バックアップ失敗: ' + (err.message || err.code), true); }
+    };
+
+    // 既存データを消さずにマージ復元（threads/$threadId, board/$boardId, nicknames/$uid 単位）
+    document.getElementById('restoreInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file || !currentUser || !canBackup()) { showBanner('復元の権限がありません', true); return; }
+      const restoreBtn = document.getElementById('restoreBtn');
+      restoreBtn.disabled = true;
+      showBanner('既存データを保持したまま復元しています...', false);
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== 'object') throw new Error('JSON形式が不正です');
+        const updates = {};
+        if (parsed.threads && typeof parsed.threads === 'object') {
+          Object.entries(parsed.threads).forEach(([tid, tVal]) => {
+            if (!tVal || typeof tVal !== 'object') return;
+            const { posts, ...meta } = tVal;
+            updates[`threads/${tid}`] = meta;
+            if (posts && typeof posts === 'object') {
+              Object.entries(posts).forEach(([pid, pVal]) => {
+                if (pVal && typeof pVal === 'object') updates[`threads/${tid}/posts/${pid}`] = pVal;
+              });
+            }
+          });
         }
-        const threads = [];
-        snapshot.forEach((child) => {
-          const val = child.val() || {};
-          const posts = val.posts || {};
-          let lastActivityAt = val.lastActivityAt || val.createdAt || 0;
-          Object.values(posts).forEach(p => { if (p && p.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt; });
-          threads.push({ key: child.key, ...val, posts, lastActivityAt });
-        });
-        threads.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        allThreadsCache = threads;
-        renderThreadsList();
-      }, () => { setConnection(false); });
-    }
-
-    function renderThreadsList() {
-      threadsContainer.innerHTML = '';
-      if (!allThreadsCache.length) { threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">スレッドがありません。</p>'; updateUnreadCountLabel(); return; }
-      let list = allThreadsCache;
-      if (unreadOnlyFilter) list = list.filter(t => isThreadUnread(t));
-      if (threadFuzzyQuery) list = list.filter(t => fuzzyMatch(threadFuzzyQuery, t.title, Object.values(t.posts || {}).map(p => p?.content || '').join(' ')));
-      if (!list.length) { threadsContainer.innerHTML = '<p class="text-gray-500 text-sm">該当するスレッドはありません。</p>'; updateUnreadCountLabel(); return; }
-      list.forEach((thread) => {
-        const date = thread.createdAt ? new Date(thread.createdAt).toLocaleString('ja-JP') : '日時不明';
-        const unread = isThreadUnread(thread);
-        const unreadPosts = getUnreadPostCount(thread);
-        const aiUnread = getThreadAiUnreadCount(thread);
-        const item = document.createElement('div');
-        item.className = 'bg-white p-3 border border-gray-300 rounded hover:bg-amber-50 cursor-pointer transition flex justify-between items-center shadow-sm' + (unread ? ' thread-item-unread' : '');
-        item.onclick = () => openThread(thread.key, thread.title, date, thread.authorEmail, thread.authorUid);
-        item.innerHTML = `
-          <div class="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
-            ${aiUnread > 0 ? `<span class="ai-new-badge">🌰 AI新規 ${aiUnread}</span>` : ''}
-            ${unread ? `<span class="thread-new-badge">🆕 新着</span>` : ''}
-            <span class="font-bold text-blue-900 break-words">${escapeHtml(thread.title)}</span>
-            <span class="text-xs text-gray-400 ml-2 whitespace-nowrap">(${date})</span>
-            ${unreadPosts > 0 ? `<span class="unread-count-badge">+${unreadPosts}</span>` : ''}
-          </div>
-          <span class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full ml-2 whitespace-nowrap">開く</span>`;
-        threadsContainer.appendChild(item);
-      });
-      updateUnreadCountLabel();
-    }
-
-    function loadPosts(threadKey) {
-      if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
-      postsContainer.innerHTML = '<p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>';
-      postsUnsubscribe = onValue(query(ref(db, `threads/${threadKey}/posts`), orderByChild('createdAt')), (snapshot) => {
-        setConnection(true);
-        if (!snapshot.exists()) { allPostsCache = []; postNumberMap = new Map(); postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>'; return; }
-        const posts = [];
-        snapshot.forEach((child) => posts.push({ key: child.key, ...child.val() }));
-        posts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-        allPostsCache = posts;
-        postNumberMap = new Map();
-        posts.forEach((p, i) => postNumberMap.set(p.key, i + 1));
-        renderPostsFromCache();
-      }, () => { setConnection(false); });
-    }
-
-    function renderPostsFromCache() {
-      postsContainer.innerHTML = '';
-      if (!allPostsCache.length) { postsContainer.innerHTML = '<p class="text-gray-500 text-sm">まだ書き込みがありません。</p>'; return; }
-      if (postFuzzyQuery) {
-        const matched = allPostsCache.filter(p => fuzzyMatch(postFuzzyQuery, p.content, p.author, p.authorEmail));
-        const frag = document.createDocumentFragment();
-        matched.forEach((p) => frag.appendChild(renderPostTree(p, new Map())));
-        postsContainer.appendChild(frag);
-        return;
-      }
-      const childrenMap = new Map();
-      const rootPosts = [];
-      const keySet = new Set(allPostsCache.map(p => p.key));
-      allPostsCache.forEach((p) => {
-        let pid = p.parentId || null;
-        if (pid && !keySet.has(pid)) pid = null;
-        if (pid === null) rootPosts.push(p);
-        else {
-          if (!childrenMap.has(pid)) childrenMap.set(pid, []);
-          childrenMap.get(pid).push(p);
+        if (parsed.board && typeof parsed.board === 'object') {
+          Object.entries(parsed.board).forEach(([bid, bVal]) => {
+            if (bVal && typeof bVal === 'object') updates[`board/${bid}`] = bVal;
+          });
         }
-      });
-      const frag = document.createDocumentFragment();
-      rootPosts.forEach((p) => frag.appendChild(renderPostTree(p, childrenMap)));
-      postsContainer.appendChild(frag);
-      if (activeReplyParentId && keySet.has(activeReplyParentId)) openReplyBox(activeReplyParentId);
-      else activeReplyParentId = null;
-    }
-
-    function isPostBanned(post) {
-      if (!post) return false;
-      if (post.authorUid && bansCache[post.authorUid]) return true;
-      const ek = post.authorEmail ? emailToKey(post.authorEmail) : '';
-      return Boolean(ek && bansCache[ek]);
-    }
-    function buildPostRoleBadge(post) {
-      if (!post || post.badgeVisible === false) return '';
-      if (post.authorRole === 'admin') return `<span class="role-post-badge admin">管理者</span>`;
-      if (post.authorRole === 'owner') return `<span class="role-post-badge owner">࿉</span>`;
-      if (post.authorRole === 'vip')   return `<span class="role-post-badge vip">VIP</span>`;
-      if (post.authorRole === 'ai')    return `<span class="role-post-badge ai">AI</span>`;
-      return '';
-    }
-    function buildPostCustomBadge(post) {
-      if (!post || post.badgeVisible === false || !post.authorUid) return '';
-      const badges = customBadgesCache[post.authorUid] || {};
-      return Object.values(badges).map(b => (b?.label && b?.color) ? `<span class="custom-badge" style="background:${escapeHtml(b.color)};">${escapeHtml(b.label)}</span>` : '').join('');
-    }
-
-    function renderPostTree(post, childrenMap) {
-      const wrap = document.createElement('div');
-      wrap.className = 'post-tree';
-      wrap.dataset.postKey = post.key;
-
-      const number = postNumberMap.get(post.key) || '?';
-      const date = post.createdAt ? new Date(post.createdAt).toLocaleString('ja-JP') : '送信中...';
-      const opBadge = (currentThreadOwnerUid && post.authorUid === currentThreadOwnerUid) ? `<span class="op-badge">スレ主</span>` : '';
-      const isBanned = isPostBanned(post);
-      const isProtected = post.authorUid && isProtectedUid(post.authorUid);
-
-      const isAiMarkedUnread = Boolean(post.authorRole === 'ai' && currentThreadKey && aiUnreadPostsCache[currentThreadKey]?.[post.key]);
-      const lastRead = currentThreadKey ? (readThreadsCache[currentThreadKey] || 0) : 0;
-      const isOwnPost = currentUser && post.authorUid === currentUser.uid;
-      const newPostBadge = (post.createdAt && lastRead && post.createdAt > lastRead && !isOwnPost) ? `<span class="post-new-badge">🆕 新着</span>` : '';
-      const aiNewBadge = isAiMarkedUnread ? `<span class="ai-new-badge">🌰 新規メッセージ</span>` : '';
-
-      const adminInfo = canViewEmail() ? `<span class="admin-email">${escapeHtml(post.authorEmail || 'メール不明')}</span>` : '';
-      const replyLabel = (post.parentId && postNumberMap.has(post.parentId)) ? `<span class="reply-target-label">↩ >>${postNumberMap.get(post.parentId)}</span>` : '';
-      const fileHtml = post.file ? buildFileHtml(post.file) : '';
-
-      const postDiv = document.createElement('div');
-      postDiv.className = 'post-card' + (isBanned ? ' banned-post' : '') + (isAiMarkedUnread ? ' ai-unread-card' : '');
-      postDiv.innerHTML = `
-        <div class="font-bold text-gray-700 mb-1 flex flex-wrap items-baseline gap-x-1 items-center">
-          <span class="post-number">${number}</span>${aiNewBadge}${newPostBadge}<span>：</span>
-          <span class="post-author">${escapeHtml(post.author || '名無しさん')}</span>
-          ${opBadge}${buildPostRoleBadge(post)}${buildPostCustomBadge(post)}
-          ${isBanned ? `<span class="banned-mark">BAN中</span>` : ''}
-          <span>：</span><span class="text-gray-500 text-xs font-normal">${date}</span>${adminInfo}
-          <span class="ml-auto flex gap-1">
-            ${canManageBadge() ? `<button class="badge-manage-btn" data-badge-uid="${post.authorUid}" data-badge-email="${escapeHtml(post.authorEmail || '')}">バッジ管理</button>` : ''}
-            ${(canBan() && post.authorUid && !isProtected) ? `<button class="ban-btn" data-ban-action="${isBanned ? 'unban' : 'ban'}" data-ban-uid="${post.authorUid}" data-ban-email="${escapeHtml(post.authorEmail || '')}">${isBanned ? 'BAN解除' : 'BAN'}</button>` : ''}
-            <button class="reply-btn" data-reply-key="${post.key}">返信</button>
-            ${canDelete() || canDo('canDeletePost') ? `<button class="delete-btn" data-post-key="${post.key}">削除</button>` : ''}
-          </span>
-        </div>
-        ${post.content ? `<div class="text-gray-900 whitespace-pre-wrap mb-1 break-words">${formatContent(post.content)}</div>` : ''}
-        ${fileHtml}
-        ${replyLabel ? `<div class="mt-1">${replyLabel}</div>` : ''}
-      `;
-
-      postDiv.querySelector('.reply-btn')?.addEventListener('click', () => onReplyClick(post.key));
-      postDiv.querySelector('.delete-btn')?.addEventListener('click', () => deletePost(currentThreadKey, post.key));
-      postDiv.querySelector('.badge-manage-btn')?.addEventListener('click', (e) => openBadgeModal(e.currentTarget.dataset.badgeUid, e.currentTarget.dataset.badgeEmail));
-      postDiv.querySelector('.ban-btn')?.addEventListener('click', (e) => handleBanAction(e.currentTarget.dataset.banAction, e.currentTarget.dataset.banUid, e.currentTarget.dataset.banEmail));
-
-      wrap.appendChild(postDiv);
-
-      const children = childrenMap.get(post.key) || [];
-      if (children.length > 0) {
-        const childWrap = document.createElement('div');
-        childWrap.className = 'post-children';
-        children.forEach((c) => childWrap.appendChild(renderPostTree(c, childrenMap)));
-        wrap.appendChild(childWrap);
-      }
-      return wrap;
-    }
-
-    async function handleBanAction(action, uid, email) {
-      if (!canBan() || (!uid && !email) || isProtectedEmail(email) || (uid && isProtectedUid(uid))) return;
-      if (action === 'ban') {
-        const data = { bannedAt: Date.now(), bannedBy: currentUser.email, email: email || '', uid: uid || '' };
-        const ops = [];
-        if (uid) ops.push(set(ref(db, `bans/${uid}`), data));
-        if (email) ops.push(set(ref(db, `bans/${emailToKey(email)}`), data));
-        await Promise.all(ops);
-        showBanner('BANしました', false);
-      } else {
-        const ops = [];
-        if (uid) ops.push(remove(ref(db, `bans/${uid}`)));
-        if (email) ops.push(remove(ref(db, `bans/${emailToKey(email)}`)));
-        await Promise.all(ops);
-        showBanner('BANを解除しました', false);
-      }
-    }
-
-    const banModal = document.getElementById('banModal');
-    window.openBanModal = function() { if (canBan()) { banModal.classList.remove('hidden'); renderBanList(); } };
-    document.getElementById('banCloseBtn').addEventListener('click', () => banModal.classList.add('hidden'));
-    function renderBanList() {
-      const container = document.getElementById('banListContainer');
-      container.innerHTML = '';
-      Object.entries(bansCache || {}).forEach(([k, b]) => {
-        if (!b) return;
-        const row = document.createElement('div');
-        row.className = 'ban-list-row';
-        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(b.email || k)}</div></div><button class="unban-btn">解除</button>`;
-        row.querySelector('.unban-btn').addEventListener('click', () => handleBanAction('unban', k.startsWith('em_') ? '' : k, b.email));
-        container.appendChild(row);
-      });
-    }
-    document.getElementById('banAddBtn').addEventListener('click', async () => {
-      const email = document.getElementById('banEmailInput').value.trim().toLowerCase();
-      if (!email || isProtectedEmail(email)) return;
-      await set(ref(db, `bans/${emailToKey(email)}`), { bannedAt: Date.now(), bannedBy: currentUser.email, email, reason: document.getElementById('banReasonInput').value.trim() });
-      renderBanList();
-    });
-    document.getElementById('forceUnbanAllBtn').addEventListener('click', async () => {
-      await remove(ref(db, 'bans')); await remove(ref(db, 'deviceBans')); renderBanList(); showBanner('✅ 全BANを強制解除しました', false);
-    });
-    document.getElementById('cleanupAutoBansBtn').addEventListener('click', async () => {
-      const snap = await get(ref(db, 'bans'));
-      if (!snap.exists()) return;
-      const keys = [];
-      snap.forEach(c => { if (c.val()?.bannedBy === 'SYSTEM_DEVICE_LINK') keys.push(c.key); });
-      for (const k of keys) await remove(ref(db, `bans/${k}`));
-      renderBanList();
+        if (parsed.nicknames && typeof parsed.nicknames === 'object' && (userRole === 'admin' || userRole === 'owner')) {
+          Object.entries(parsed.nicknames).forEach(([uid, nVal]) => {
+            if (nVal && typeof nVal === 'object') updates[`nicknames/${uid}`] = nVal;
+          });
+        }
+        if (!Object.keys(updates).length) throw new Error('復元可能なデータがありません');
+        await update(ref(db), updates);
+        showBanner('既存データを保持したまま復元が完了しました', false);
+      } catch (err) {
+        showBanner('復元失敗: ' + (err.code === 'PERMISSION_DENIED' ? 'Firebaseルールで拒否されました' : (err.message || 'エラー')), true);
+      } finally { restoreBtn.disabled = false; }
     });
 
-    const userModal = document.getElementById('userModal');
-    window.openUserModal = function() { if (canBan()) { userModal.classList.remove('hidden'); renderUserList(); } };
-    document.getElementById('userCloseBtn').addEventListener('click', () => userModal.classList.add('hidden'));
-    ['userSearchInput', 'userShowOnlyNotBanned', 'userShowOnlyNicknamed'].forEach(id => document.getElementById(id).addEventListener('input', renderUserList));
-    function renderUserList() {
-      const container = document.getElementById('userListContainer');
-      container.innerHTML = '';
-      const keyword = document.getElementById('userSearchInput').value.trim().toLowerCase();
-      const list = Object.entries(knownUsersCache || {}).map(([uid, u]) => ({ uid, ...(u || {}) }))
-        .filter(u => !keyword || fuzzyMatch(keyword, u.email, u.uid, nicknamesCache[u.uid]?.nickname || ''));
-      document.getElementById('userCountLabel').textContent = list.length;
-      list.forEach(u => {
-        const row = document.createElement('div');
-        row.className = 'user-row';
-        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(u.email || '')}</div><div class="meta-line">UID: ${escapeHtml(u.uid)}</div></div>`;
-        container.appendChild(row);
-      });
-    }
+    // 管理モーダル群（最小限・エラー耐性）
+    window.openPublishModal = function() { if (canPublish()) { document.getElementById('publishUrlInput').value = siteStatusCache.messageUrl || ''; document.getElementById('publishModal').classList.remove('hidden'); } };
+    document.getElementById('publishCancelBtn').addEventListener('click', () => document.getElementById('publishModal').classList.add('hidden'));
+    document.getElementById('publishSaveUrlBtn').addEventListener('click', async () => { await update(ref(db, 'siteStatus'), { messageUrl: document.getElementById('publishUrlInput').value.trim() }); showBanner('URLを保存しました', false); });
+    document.getElementById('publishToggleBtn').addEventListener('click', async () => { await update(ref(db, 'siteStatus'), { published: !(siteStatusCache.published !== false) }); document.getElementById('publishModal').classList.add('hidden'); });
 
-    const pendingModal = document.getElementById('pendingModal');
-    window.openPendingModal = function() { if (canApprove()) { pendingModal.classList.remove('hidden'); renderPendingList(); } };
-    document.getElementById('pendingCloseBtn').addEventListener('click', () => pendingModal.classList.add('hidden'));
-    function renderPendingList() {
-      const container = document.getElementById('pendingListContainer');
-      container.innerHTML = '';
+    window.openAlarmModal = function() { if (canAlarm()) { if (siteStatusCache.alarm) { update(ref(db, 'siteStatus'), { alarm: false }); return; } document.getElementById('alarmModal').classList.remove('hidden'); } };
+    document.getElementById('alarmCancelBtn').addEventListener('click', () => document.getElementById('alarmModal').classList.add('hidden'));
+    document.getElementById('alarmFireBtn').addEventListener('click', async () => {
+      await update(ref(db, 'siteStatus'), { alarm: true, alarmReason: document.getElementById('alarmReasonInput').value.trim() || '緊急対応', alarmBy: currentUser.email });
+      document.getElementById('alarmModal').classList.add('hidden');
+    });
+    window.toggleLockdown = async function() { if (canLockdown()) await update(ref(db, 'siteStatus'), { lockdown: !(siteStatusCache.lockdown === true) }); };
+
+    window.openPendingModal = function() {
+      if (!canApprove()) return;
+      const c = document.getElementById('pendingListContainer'); c.innerHTML = '';
       const entries = Object.entries(pendingCache || {});
       document.getElementById('pendingCountLabel').textContent = entries.length;
       entries.forEach(([uid, p]) => {
-        const row = document.createElement('div');
-        row.className = 'pending-row';
+        const row = document.createElement('div'); row.className = 'pending-row';
         row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(p.email || '')}</div></div><div class="action-btns"><button class="approve-btn">承認</button><button class="reject-btn">拒否</button></div>`;
-        row.querySelector('.approve-btn').addEventListener('click', async () => {
-          await set(ref(db, `approvedUsers/${uid}`), { email: p.email || '', approvedAt: Date.now(), approvedBy: currentUser.email });
-          await remove(ref(db, `pendingUsers/${uid}`));
-          renderPendingList();
-        });
-        row.querySelector('.reject-btn').addEventListener('click', async () => {
-          if (isProtectedEmail(p.email)) return;
-          await set(ref(db, `bans/${uid}`), { bannedAt: Date.now(), bannedBy: currentUser.email, email: p.email || '', reason: '承認拒否' });
-          await remove(ref(db, `pendingUsers/${uid}`));
-          renderPendingList();
-        });
-        container.appendChild(row);
+        row.querySelector('.approve-btn').addEventListener('click', async () => { await set(ref(db, `approvedUsers/${uid}`), { email: p.email || '', approvedAt: Date.now() }); await remove(ref(db, `pendingUsers/${uid}`)); row.remove(); });
+        row.querySelector('.reject-btn').addEventListener('click', async () => { if (!isProtectedEmail(p.email)) await set(ref(db, `bans/${uid}`), { email: p.email || '', bannedAt: Date.now() }); await remove(ref(db, `pendingUsers/${uid}`)); row.remove(); });
+        c.appendChild(row);
       });
-    }
+      document.getElementById('pendingModal').classList.remove('hidden');
+    };
+    document.getElementById('pendingCloseBtn').addEventListener('click', () => document.getElementById('pendingModal').classList.add('hidden'));
 
-    const publishModal = document.getElementById('publishModal');
-    window.openPublishModal = function() { if (canPublish()) { document.getElementById('publishUrlInput').value = siteStatusCache.messageUrl || ''; updatePublishModalUI(); publishModal.classList.remove('hidden'); } };
-    function updatePublishModalUI() {
-      const el = document.getElementById('publishStatusLabel');
-      const btn = document.getElementById('publishToggleBtn');
-      if (!el || !btn) return;
-      const pub = siteStatusCache.published !== false;
-      el.textContent = pub ? '🌐 公開中' : '🚫 非公開中';
-      btn.textContent = pub ? '非公開にする' : '公開する';
-    }
-    document.getElementById('publishCancelBtn').addEventListener('click', () => publishModal.classList.add('hidden'));
-    document.getElementById('publishSaveUrlBtn').addEventListener('click', async () => {
-      await update(ref(db, 'siteStatus'), { messageUrl: document.getElementById('publishUrlInput').value.trim(), updatedAt: Date.now(), updatedBy: currentUser.email });
-      showBanner('URLを保存しました', false);
+    window.openBanModal = function() {
+      if (!canBan()) return;
+      const c = document.getElementById('banListContainer'); c.innerHTML = '';
+      Object.entries(bansCache || {}).forEach(([k, b]) => {
+        if (!b) return;
+        const row = document.createElement('div'); row.className = 'ban-list-row';
+        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(b.email || k)}</div></div><button class="unban-btn">解除</button>`;
+        row.querySelector('.unban-btn').addEventListener('click', async () => { await remove(ref(db, `bans/${k}`)); row.remove(); });
+        c.appendChild(row);
+      });
+      document.getElementById('banModal').classList.remove('hidden');
+    };
+    document.getElementById('banCloseBtn').addEventListener('click', () => document.getElementById('banModal').classList.add('hidden'));
+    document.getElementById('banAddBtn').addEventListener('click', async () => {
+      const email = document.getElementById('banEmailInput').value.trim().toLowerCase();
+      if (!email || isProtectedEmail(email)) return;
+      await set(ref(db, `bans/${emailToKey(email)}`), { email, reason: document.getElementById('banReasonInput').value.trim(), bannedAt: Date.now() });
+      showBanner('BANしました', false);
     });
-    document.getElementById('publishToggleBtn').addEventListener('click', async () => {
-      const newState = !(siteStatusCache.published !== false);
-      await update(ref(db, 'siteStatus'), { published: newState, messageUrl: document.getElementById('publishUrlInput').value.trim(), updatedAt: Date.now(), updatedBy: currentUser.email });
-      publishModal.classList.add('hidden');
+    document.getElementById('forceUnbanAllBtn').addEventListener('click', async () => { await remove(ref(db, 'bans')); await remove(ref(db, 'deviceBans')); showBanner('全BAN解除しました', false); });
+    document.getElementById('cleanupAutoBansBtn').addEventListener('click', async () => {
+      for (const [k, b] of Object.entries(bansCache || {})) { if (b?.bannedBy === 'SYSTEM_DEVICE_LINK') await remove(ref(db, `bans/${k}`)); }
     });
+
+    window.openUserModal = function() {
+      if (!canBan()) return;
+      const c = document.getElementById('userListContainer'); c.innerHTML = '';
+      const entries = Object.entries(knownUsersCache || {});
+      document.getElementById('userCountLabel').textContent = entries.length;
+      entries.forEach(([uid, u]) => {
+        const row = document.createElement('div'); row.className = 'user-row';
+        row.innerHTML = `<div class="info"><div class="email-line">${escapeHtml(u?.email || '')}</div><div class="meta-line">UID: ${escapeHtml(uid)}</div></div>`;
+        c.appendChild(row);
+      });
+      document.getElementById('userModal').classList.remove('hidden');
+    };
+    document.getElementById('userCloseBtn').addEventListener('click', () => document.getElementById('userModal').classList.add('hidden'));
 
     const COLOR_PRESETS = ['#7c2d12', '#dc2626', '#ea580c', '#d97706', '#16a34a', '#0284c7', '#1e40af', '#7c3aed', '#111827'];
     function buildColorRow() {
-      const row = document.getElementById('badgeColorRow');
-      row.innerHTML = '';
-      COLOR_PRESETS.forEach((c) => {
-        const sw = document.createElement('div');
-        sw.className = 'color-swatch'; sw.style.background = c;
-        sw.addEventListener('click', () => { document.getElementById('badgeColorPicker').value = c; document.getElementById('badgeColorText').value = c; updateBadgePreview(); });
-        row.appendChild(sw);
-      });
-    }
-    function updateBadgePreview() {
-      const chip = document.getElementById('badgePreviewChip');
-      chip.textContent = document.getElementById('badgeLabelInput').value.trim() || 'バッジ';
-      chip.style.background = document.getElementById('badgeColorText').value.trim() || '#ef4444';
+      const row = document.getElementById('badgeColorRow'); row.innerHTML = '';
+      COLOR_PRESETS.forEach(c => { const sw = document.createElement('div'); sw.className = 'color-swatch'; sw.style.background = c; sw.addEventListener('click', () => { document.getElementById('badgeColorPicker').value = c; document.getElementById('badgeColorText').value = c; document.getElementById('badgePreviewChip').style.background = c; }); row.appendChild(sw); });
     }
     function openBadgeModal(uid, email) {
       if (!canManageBadge()) return;
       badgeEditingTarget = { uid, email };
       document.getElementById('badgeTargetEmail').textContent = email || '';
-      document.getElementById('badgeEditor').classList.add('hidden');
-      renderBadgeList();
-      document.getElementById('badgeModal').classList.remove('hidden');
-    }
-    function renderBadgeList() {
-      const container = document.getElementById('badgeListContainer');
-      container.innerHTML = '';
-      Object.entries(customBadgesCache[badgeEditingTarget.uid] || {}).forEach(([bid, b]) => {
-        const row = document.createElement('div');
-        row.className = 'badge-list-item';
+      const c = document.getElementById('badgeListContainer'); c.innerHTML = '';
+      Object.entries(customBadgesCache[uid] || {}).forEach(([bid, b]) => {
+        const row = document.createElement('div'); row.className = 'badge-list-item';
         row.innerHTML = `<div class="badge-chip-wrap"><span class="custom-badge" style="background:${escapeHtml(b.color || '#666')}">${escapeHtml(b.label || '')}</span></div><button class="btn-mini btn-del">削除</button>`;
-        row.querySelector('.btn-del').addEventListener('click', async () => { await remove(ref(db, `customBadges/${badgeEditingTarget.uid}/${bid}`)); renderBadgeList(); });
-        container.appendChild(row);
+        row.querySelector('.btn-del').addEventListener('click', async () => { await remove(ref(db, `customBadges/${uid}/${bid}`)); row.remove(); });
+        c.appendChild(row);
       });
+      document.getElementById('badgeModal').classList.remove('hidden');
     }
     document.getElementById('badgeCloseBtn').addEventListener('click', () => document.getElementById('badgeModal').classList.add('hidden'));
     document.getElementById('addBadgeBtn').addEventListener('click', () => document.getElementById('badgeEditor').classList.remove('hidden'));
     document.getElementById('badgeEditorCancelBtn').addEventListener('click', () => document.getElementById('badgeEditor').classList.add('hidden'));
-    document.getElementById('badgeLabelInput').addEventListener('input', updateBadgePreview);
-    document.getElementById('badgeColorPicker').addEventListener('input', (e) => { document.getElementById('badgeColorText').value = e.target.value; updateBadgePreview(); });
     document.getElementById('badgeSaveBtn').addEventListener('click', async () => {
       if (!badgeEditingTarget) return;
       const label = document.getElementById('badgeLabelInput').value.trim();
@@ -2306,133 +1455,11 @@
       if (!label) return;
       const features = {};
       document.querySelectorAll('.badge-feature-checkbox:checked').forEach(cb => { features[cb.value] = true; });
-      await set(push(ref(db, `customBadges/${badgeEditingTarget.uid}`)), { label, color, features, grantedBy: currentUser.email, grantedAt: Date.now() });
-      if (Object.keys(features).length > 0) await set(ref(db, `badgeFeatures/${badgeEditingTarget.uid}`), features);
+      await set(push(ref(db, `customBadges/${badgeEditingTarget.uid}`)), { label, color, features, grantedAt: Date.now() });
+      if (Object.keys(features).length) await set(ref(db, `badgeFeatures/${badgeEditingTarget.uid}`), features);
       document.getElementById('badgeEditor').classList.add('hidden');
-      renderBadgeList();
     });
     buildColorRow();
-
-    function onReplyClick(parentId) {
-      if (!currentUser || checkSelfBan()) return;
-      activeReplyParentId = (activeReplyParentId === parentId) ? null : parentId;
-      renderPostsFromCache();
-    }
-    function openReplyBox(parentId) {
-      document.querySelectorAll('.inline-reply-box').forEach(el => el.remove());
-      const targetCard = postsContainer.querySelector(`.post-tree[data-post-key="${parentId}"] > .post-card`);
-      if (!targetCard) return;
-      const box = document.createElement('div');
-      box.className = 'inline-reply-box';
-      box.innerHTML = `<div class="reply-target-label">>>${postNumberMap.get(parentId) || '?'} への返信</div><textarea class="reply-textarea" maxlength="2000"></textarea><div class="mt-2"><input type="file" class="reply-file text-xs" accept="image/*"></div><div class="flex justify-end gap-2 mt-2"><button class="reply-cancel-btn">キャンセル</button><button class="reply-send-btn bg-red-800 text-white text-xs py-1.5 px-4 rounded">返信する</button></div>`;
-      targetCard.insertAdjacentElement('afterend', box);
-      const ta = box.querySelector('.reply-textarea');
-      const fileInp = box.querySelector('.reply-file');
-      box.querySelector('.reply-cancel-btn').addEventListener('click', () => { activeReplyParentId = null; box.remove(); });
-      box.querySelector('.reply-send-btn').addEventListener('click', async () => {
-        const content = ta.value.trim();
-        const file = fileInp.files[0];
-        if (!content && !file) return;
-        const fileData = file ? await fileToBase64Image(file) : null;
-        const newPostRef = push(ref(db, `threads/${currentThreadKey}/posts`));
-        const targetThreadKey = currentThreadKey;
-        const now = Date.now();
-        await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId, file: fileData });
-        activeReplyParentId = null; box.remove();
-        if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, parentId);
-      });
-      ta.focus();
-    }
-
-    document.getElementById('postForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!currentUser || !currentThreadKey || checkSelfBan()) return;
-      const content = document.getElementById('postContent').value.trim();
-      const file = document.getElementById('fileInput').files[0];
-      const submitBtn = document.getElementById('submitBtn');
-      if (!content && !file) return;
-      submitBtn.disabled = true;
-      try {
-        const fileData = file ? await fileToBase64Image(file) : null;
-        document.getElementById('postForm').reset();
-        document.getElementById('postPreviewBox').classList.remove('show');
-        const newPostRef = push(ref(db, `threads/${currentThreadKey}/posts`));
-        const targetThreadKey = currentThreadKey;
-        const now = Date.now();
-        await set(newPostRef, { author: '名無しさん', content: content || '', createdAt: now, authorEmail: currentUser.email, authorUid: currentUser.uid, authorRole: userRole || null, badgeVisible: myBadgePublic, parentId: null, file: fileData });
-        showBanner('書き込みを保存しました', false);
-        if (content && /[@＠]どんぐり/.test(content)) askDonguriAndReply(targetThreadKey, newPostRef.key, content, null);
-      } catch (err) {
-        showBanner('保存失敗: ' + (err.message || 'エラー'), true);
-      } finally { submitBtn.disabled = false; }
-    });
-
-    window.deletePost = async function(threadKey, postKey) {
-      if (!canDelete() && !canDo('canDeletePost')) return;
-      await remove(ref(db, `threads/${threadKey}/posts/${postKey}`));
-      showBanner('レスを削除しました', false);
-    };
-    window.deleteCurrentThread = async function() {
-      if (!canDelete() && !canDo('canDeleteThread')) return;
-      if (!currentThreadKey) return;
-      const key = currentThreadKey;
-      await remove(ref(db, `threads/${key}`));
-      showBanner('スレッドを削除しました', false);
-      showThreadList();
-    };
-    window.doBackup = async function() {
-      if (!canBackup()) return;
-      const payload = { _meta: { exportedAt: new Date().toISOString(), exportedBy: currentUser.email, app: '69ch' }, threads: (await get(ref(db, 'threads'))).val() || {}, board: (await get(ref(db, 'board'))).val() || {}, nicknames: (await get(ref(db, 'nicknames'))).val() || {} };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `69ch-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
-    };
-    document.getElementById('restoreInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      if (!currentUser || !canBackup()) {
-        showBanner('復元の権限がありません', true);
-        return;
-      }
-
-      const restoreBtn = document.getElementById('restoreBtn');
-      if (restoreBtn) restoreBtn.disabled = true;
-      showBanner('バックアップを復元しています...', false);
-
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!parsed || typeof parsed !== 'object') {
-          throw new Error('バックアップJSONの形式が不正です');
-        }
-
-        const hasThreads = parsed.threads && typeof parsed.threads === 'object';
-        const hasBoard = parsed.board && typeof parsed.board === 'object';
-        const hasNicknames = parsed.nicknames && typeof parsed.nicknames === 'object';
-        if (!hasThreads && !hasBoard && !hasNicknames) {
-          throw new Error('復元可能なデータ（threads / board / nicknames）が見つかりません');
-        }
-
-        const writes = [];
-        if (hasThreads) writes.push(set(ref(db, 'threads'), parsed.threads));
-        if (hasBoard) writes.push(set(ref(db, 'board'), parsed.board));
-        if (hasNicknames && (userRole === 'admin' || userRole === 'owner')) {
-          writes.push(set(ref(db, 'nicknames'), parsed.nicknames));
-        }
-
-        await Promise.all(writes);
-        showBanner('復元が完了しました', false);
-      } catch (err) {
-        console.error('復元エラー:', err);
-        const msg = (err && err.code === 'PERMISSION_DENIED')
-          ? '復元が権限エラーで拒否されました（database.rules.jsonを確認してください）'
-          : ('復元に失敗しました: ' + (err && err.message ? err.message : '不明なエラー'));
-        showBanner(msg, true);
-      } finally {
-        if (restoreBtn) restoreBtn.disabled = false;
-      }
-    });
   </script>
 </body>
-</html></selection-tag>
+</html>
