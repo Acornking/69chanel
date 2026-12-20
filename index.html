@@ -1066,13 +1066,15 @@
 
     function initThreadsListener() {
       if (threadsUnsubscribe) threadsUnsubscribe();
-      threadsUnsubscribe = onValue(query(ref(db, 'threads'), orderByChild('createdAt')), (snapshot) => {
+      // orderByChild('createdAt') でインデックス未設定・欠損データがあると snapshot が空/エラーになるのを防ぐため ref(db, 'threads') を直接監視し、クライアント側でソートする
+      threadsUnsubscribe = onValue(ref(db, 'threads'), (snapshot) => {
         setConnection(true);
         const threads = [];
         if (snapshot.exists()) {
           snapshot.forEach((child) => {
-            const val = child.val() || {};
-            const posts = val.posts || {};
+            const val = child.val();
+            if (!val || typeof val !== 'object') return;
+            const posts = (val.posts && typeof val.posts === 'object') ? val.posts : {};
             let lastActivityAt = val.lastActivityAt || val.createdAt || 0;
             Object.entries(posts).forEach(([k, p]) => {
               if (p?.createdAt && p.createdAt > lastActivityAt) lastActivityAt = p.createdAt;
@@ -1084,7 +1086,17 @@
                 }
               }
             });
-            threads.push({ key: child.key, ...val, posts, lastActivityAt });
+            threads.push({
+              key: child.key,
+              title: val.title || '（無題）',
+              createdAt: val.createdAt || 0,
+              authorEmail: val.authorEmail || '',
+              authorUid: val.authorUid || '',
+              authorRole: val.authorRole || null,
+              ...val,
+              posts,
+              lastActivityAt
+            });
           });
           if (currentUser) saveAiUnreadPosts(currentUser.email, aiUnreadPostsCache);
         }
@@ -1093,6 +1105,7 @@
         renderThreadsList();
       }, (err) => {
         setConnection(false);
+        threadsContainer.innerHTML = `<p class="text-red-500 text-sm">スレッド読み込みエラー: ${escapeHtml(err.message || err.code || '不明')}</p>`;
         showBanner('スレッド読み込みエラー: ' + (err.message || err.code), true);
       });
     }
@@ -1140,7 +1153,7 @@
     function loadPosts(threadKey) {
       if (postsUnsubscribe) { postsUnsubscribe(); postsUnsubscribe = null; }
       postsContainer.innerHTML = '<p class="text-gray-500 text-sm"><span class="loading-spinner"></span> 読み込み中...</p>';
-      postsUnsubscribe = onValue(query(ref(db, `threads/${threadKey}/posts`), orderByChild('createdAt')), (snapshot) => {
+      postsUnsubscribe = onValue(ref(db, `threads/${threadKey}/posts`), (snapshot) => {
         const posts = [];
         if (snapshot.exists()) snapshot.forEach((c) => posts.push({ key: c.key, ...c.val() }));
         posts.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
