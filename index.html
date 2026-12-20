@@ -2388,13 +2388,51 @@
       const a = document.createElement('a'); a.href = url; a.download = `69ch-backup-${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
     };
     document.getElementById('restoreInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; e.target.value = '';
-      if (!file || !canBackup()) return;
-      const parsed = JSON.parse(await file.text());
-      if (parsed.threads) await set(ref(db, 'threads'), parsed.threads);
-      if (parsed.board) await set(ref(db, 'board'), parsed.board);
-      showBanner('復元が完了しました', false);
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!currentUser || !canBackup()) {
+        showBanner('復元の権限がありません', true);
+        return;
+      }
+
+      const restoreBtn = document.getElementById('restoreBtn');
+      if (restoreBtn) restoreBtn.disabled = true;
+      showBanner('バックアップを復元しています...', false);
+
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error('バックアップJSONの形式が不正です');
+        }
+
+        const hasThreads = parsed.threads && typeof parsed.threads === 'object';
+        const hasBoard = parsed.board && typeof parsed.board === 'object';
+        const hasNicknames = parsed.nicknames && typeof parsed.nicknames === 'object';
+        if (!hasThreads && !hasBoard && !hasNicknames) {
+          throw new Error('復元可能なデータ（threads / board / nicknames）が見つかりません');
+        }
+
+        const writes = [];
+        if (hasThreads) writes.push(set(ref(db, 'threads'), parsed.threads));
+        if (hasBoard) writes.push(set(ref(db, 'board'), parsed.board));
+        if (hasNicknames && (userRole === 'admin' || userRole === 'owner')) {
+          writes.push(set(ref(db, 'nicknames'), parsed.nicknames));
+        }
+
+        await Promise.all(writes);
+        showBanner('復元が完了しました', false);
+      } catch (err) {
+        console.error('復元エラー:', err);
+        const msg = (err && err.code === 'PERMISSION_DENIED')
+          ? '復元が権限エラーで拒否されました（database.rules.jsonを確認してください）'
+          : ('復元に失敗しました: ' + (err && err.message ? err.message : '不明なエラー'));
+        showBanner(msg, true);
+      } finally {
+        if (restoreBtn) restoreBtn.disabled = false;
+      }
     });
   </script>
 </body>
-</html>
+</html></selection-tag>
